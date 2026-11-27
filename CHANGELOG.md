@@ -50,11 +50,10 @@ documents alike, and the agents of every environment are generated from neutral 
   the native package manager, never development, pre-release or floating ones; pins them in the
   recipe; and records the installed versions in the registry entry. It stops when a fixed version
   cannot be installed. When the image check fails after the build, `coder: image-build` is retried
-  like a failed GREEN: the retry removes the uncommitted entry and image file of the failed attempt
-  and builds again under the same ID; a committed entry is never changed, and a rebuilt image gets a
-  new ID. `engineer: software-versions` then fills the pending versions and effective parameters
-  from that entry, and a replanning that adds a tier-4 image, also by re-resolving an image, resets
-  it.
+  like a failed GREEN, and the retry may overwrite the uncommitted files of the failed attempt; a
+  committed entry is never changed, and a rebuilt image gets a new ID.
+  `engineer: software-versions` then fills the pending versions and effective parameters from that
+  entry, and a replanning that adds a tier-4 image, also by re-resolving an image, resets it.
 - Project keys `Analysis_Recipes_Folder`, `Analysis_Images_Folder` and the container execution
   rules in the `AGENTS.md` template.
 - The Tech Stack of the `AGENTS.md` template declares, per language, with its version when the
@@ -134,10 +133,8 @@ documents alike, and the agents of every environment are generated from neutral 
 - `builder` is renamed `implementation-coordinator` and coordinates specifications and methods
   documents. It runs the phases that the implementation plan declares, Finalization included,
   and manages only the statuses; on a `Verified` or `Released` contract it does nothing. On
-  resume at `Coded` without the user's approval, it first runs the phases before Finalization
-  that a replanning left pending, keeping `Coded`, then the pending Finalization phases, and
-  repeats `coder: full-validation` and `reviewer: implementation-review` only when a phase before
-  them was pending, instead of always repeating them.
+  resume at `Coded` without the user's approval, it runs the pending phases in plan order,
+  keeping `Coded`.
 - Analysis plans become two documents: a methods document with the scientific decisions, written
   by `data-analyst` with the user, and an implementation plan in `{Plans_Folder}`, written by
   `engineer` with `planning-analysis`, with the images, test data rules, seeds, increments,
@@ -158,11 +155,8 @@ documents alike, and the agents of every environment are generated from neutral 
   request; for a methods change, such as a version that the user fixes, since nothing else changes a
   version; when it lacks a package, such as a support package, which the replanning declares, with
   the script's error or `coder`'s report as evidence; or when the image file of an image built from
-  a recipe is lost; as a new image with a new ID, to which move only the Software and effective
-  parameters rows of the increments and input checks for which it is re-resolved. The old image
-  keeps its other rows, its Images row and its Setup pair while anything still uses it; when nothing
-  does, the plan drops its Images row and Setup pair, and a Removed entry with only `tester:
-  remove-tests` deletes its image check; its registry entry stays.
+  a recipe is lost; as a new image with a new ID, which replaces the old one everywhere in the plan.
+  The old image's registry entry and image check stay.
 - `selecting-container-images` records a BioContainers image, tier 2, always as
   `docker://quay.io/biocontainers/<conda-name>:<tag>`, also for Apptainer, with the tag's
   `manifest_digest` from the Quay API; it no longer uses the Singularity images of the Galaxy
@@ -286,9 +280,9 @@ documents alike, and the agents of every environment are generated from neutral 
   Once GREEN, they are frozen: only a Setup phase changes them, and a `full-validation` failure in
   them is fixed only when it is a lint finding, without changing behavior; a functional failure goes
   to replanning, which resets `tester: test-setup` and `coder: test-setup`, and also `tester:
-  real-input-check` when the change affects the input checks. `coder: remove-code` leaves it
-  unchanged; `coder: test-setup` rewrites `run-tests.sh`, its script list included, in the following
-  Setup.
+  real-input-check` when the change affects the input checks. `coder: remove-code` leaves the test
+  support code unchanged; `coder: test-setup` rewrites `run-tests.sh`, its script list included, in
+  the following Setup.
 - The analysis execution runner is `run-tests.sh` in `{Analysis_Test_Code_Folder}`, with the
   modes `increment <NN>` (one increment's scripts and checks, reusing the earlier increments'
   outputs), `synthetic [NN]` (the full run from scratch, with the setup tests and the input
@@ -404,95 +398,14 @@ documents alike, and the agents of every environment are generated from neutral 
 
 ### Upgrade notes
 
-- `builder` is now `implementation-coordinator`; in Claude Code, launch it with
-  `claude --agent implementation-coordinator`. `analysis-coordinator` is removed: methods
-  documents also go through `implementation-coordinator`.
-- Write new analyses as methods documents with `data-analyst`; `engineer` derives their
-  implementation plans. The analysis plans of 0.9.0 are not migrated.
-- Rerun `project-bootstrap` to refresh `AGENTS.md`, or edit it by hand, and update `CLAUDE.md` by
-  hand: their analysis keys and agent names changed. `AGENTS.md` now needs the recipes and images
-  folders and the container execution rules; in the Tech Stack, one line per language with its
-  test framework, linter and recommended packages, and a Reports line with the R Markdown output
-  format and packages, with the languages removed from its free text; and, in a Nextflow project,
-  a Nextflow line in the Tech Stack, with the Nextflow version, which gives the toolchain and
-  version that `testing-unit`, `linting` and `writing-code` use, `Nextflow_Reference_Folder`,
-  which `planning-specs` requires when a component needs a reference implementation, now the
-  default for every new component that produces files, and any test-data source of the
-  project's own that `planning-specs/test-data.md` listed, such as a dataset branch or Zenodo
-  record, which it no longer names. It no longer needs the base analysis folder keys,
-  `Analysis_Test_Rerun_Folder`, whose folder can be deleted, or `Custom_Agents_Folder`. Without a
-  declared test framework and linter for a language, `planning-analysis` and
-  `selecting-container-images` stop; without a report format, reports keep `html_document`. Every
-  text now uses the hyphenated agent names, so `CLAUDE.md` no longer needs to map `product_owner`
-  to `product-owner`, nor the model equivalence between Codex and Claude Code. Ignore the built
-  images folder in Git, and consider denying Claude Code's `Read` tool on the data folders in
-  `.claude/settings.json`, with `Read(/data/**)` for a folder inside the repository and
-  `Read(//absolute/path/**)` for an absolute path.
-- In a Nextflow project, move each reference implementation's versioned scripts from
-  `{Specs_Folder}/<spec-slug-id>.reference/` or `{Plans_Folder}/<spec-slug-id>.reference/` to
-  `scripts/` of `Nextflow_Reference_Folder`, and its generated data from
-  `{Project_Folder}/reference-data/<spec-slug-id>/` to `results/`, or regenerate it there. Ignore
-  only the `results/` folders in Git, and update the paths that implementation plans cite.
-- Specification plans of 0.9.0 do not follow the new format of
-  `.agents/skills/planning-specs/plan.template.md`. Before resuming one with
-  `implementation-coordinator`, update it by hand: add the `Approval commit` header with the
-  specification's last approval commit; put the steps in a Steps section and turn each step's
-  Execution into checkbox markers, marking `[x]` the phases already done, with the phase names
-  `tester: test`, `coder: implementation`, `cleaner: refactor`, or `coder: direct-implementation`,
-  and for Nextflow `coder: import-nf-core`, `tester: reference-validation`, and `coder:
-  reference-generation`, where `tester: production-test`, `coder: production-implementation`, and
-  `cleaner: production-refactor` become `tester: test`, `coder: implementation`, and `cleaner:
-  refactor`; turn its task checkboxes into plain bullets; rename the `Plan increment` column of
-  Acceptance criteria coverage to `Step`; add an empty Removed section and a Finalization section
-  with unchecked `coder: full-validation` and `reviewer: implementation-review`; delete the
-  `Pipeline root` header field, which is no longer used; keep in Test data and artifacts only the
-  rows of the roles `input`, `companion` and `prerequisite`, with the Source column and the checksum
-  of each source file, and state the required properties of each component's reference outputs in a
-  Reference outputs section, without paths or checksums, leaving the generated files to the manifest
-  in `results/`; and write its Blockers in the template's format, or `None.`. A Nextflow pipeline
-  that is not at the repository root needs its folder stated in `AGENTS.md`, since
-  `importing-nf-core` otherwise runs from the repository root.
-- Specifications of 0.9.0 list their acceptance criteria as checkboxes, without IDs. Before
-  planning or resuming one, revise it with `product-owner` to give each criterion an ID, `AC1`,
-  `AC2`, and so on, in order, which needs a new authorization and approval; the replanning then
-  cites the IDs in Acceptance criteria coverage.
-- Agents are generated from `.agents/agents/`. If the project changed its installed agents in
-  `.codex/agents` or `.claude/agents`, move those changes into the agent's source and regenerate
-  both with `python3 .agents/scripts/generate_agents.py`; a changed model goes in
-  `.agents/config/model-profiles.md` or the agent's `profile`. The project's own agents,
-  without a source, are listed and never changed. A project's own skill in `.agents/skills/` is
-  disabled in Codex for every generated agent until a source lists it in `skills`. A project
-  with its own skills in `.agents/skills/` runs `python3 .agents/scripts/generate_agents.py`
-  after every install: the installed Codex agents are generated without those skills, so every
-  agent can use them in Codex until the agents are regenerated.
-- `coding-spec` is now `writing-code`. Replace the old name in the project's own files, such as
-  its own agents and skills or `CLAUDE.md`, and move any change the project made to a
-  `coding-spec` file, such as a language profile, to the same file in
-  `.agents/skills/writing-code/`. Likewise, replace the renamed `planning-specs/test_data.md`,
-  `testing-unit/references/nf-core/testing_modules.md` and `testing_subworkflows.md` with
-  `test-data.md`, `testing-modules.md` and `testing-subworkflows.md`, and move any change the
-  project made to them to the new files.
-- Shared templates and the EARS guide moved to `.agents/references/`. Replace
-  `.agents/templates/`, `generating-specs/spec.template.md` and `generating-specs/EARS.md` in the
-  project's own files, and move any change the project made to those files to their new paths.
-  Do the same for `.agents/references/craftsman-sources.md`, now
-  `.agents/skills/maintaining-framework/references/research-sources.md`.
-- The installer never replaces an existing `.codex/config.toml`. Its `default_subagent_model`
-  and `default_subagent_reasoning_effort` do not affect the generated agents, which set their own
-  model and effort; remove them by hand unless the project wants them for its own subagents.
-  Likewise, an existing `.claude/settings.json` is never replaced and keeps
-  `CLAUDE_CODE_SUBAGENT_MODEL`, which applies only to subagents without a `model` of their own,
-  not to the generated agents; you may remove it.
-- The installer deletes the files of the removed agents, `builder` and `analysis-coordinator`, of
-  the analysis plan template, of the `validating-changes` and `coding-spec` skills, of
-  `.claude/scripts/generate_agents.py` and `.agents/CODEX.md`, and the old copies of the moved
-  templates, EARS guide and research sources, of the renamed `planning-specs/test_data.md`,
-  `testing-unit/references/nf-core/testing_modules.md` and `testing_subworkflows.md`, and
-  `.agents/CHANGELOG.md`, the changelog of AI_agents, which is no longer installed and is read in
-  the AI_agents repository, unless the project modified them; it then keeps them, and you can
-  delete them yourself. In a project installed without a manifest, it deletes none of them and
-  lists only those that Git tracks in `.agents/skills`, `.agents/templates`, `.codex/agents`,
-  `.claude/agents` and `.claude/scripts`.
+- Reinstall the framework. The installer deletes the files that this version removes or renames,
+  unless the project modified them.
+- The analysis plans, specifications and specification plans of 0.9.0 are not migrated to the new
+  formats.
+- Rerun `project-bootstrap` to refresh `AGENTS.md`: its keys, Tech Stack and agent names changed.
+- A project with its own skills in `.agents/skills/` runs
+  `python3 .agents/scripts/generate_agents.py` after every install; until then, every generated
+  Codex agent can use those skills.
 
 ## 0.9.0 - 2026-11-20
 

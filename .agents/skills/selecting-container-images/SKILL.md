@@ -135,9 +135,6 @@ Return one record per image:
   entry_added: <true | false>
 ```
 
-When the Wave CLI was not available, also report it with the images it sent to tier 4, so that the
-implementation plan or `engineer`'s output records it.
-
 # Prohibited
 
 - Building images locally, writing or modifying recipes, or modifying registry entries.

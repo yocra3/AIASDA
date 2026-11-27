@@ -114,20 +114,15 @@ Replanning for implementation evidence, with no document change, follows the sam
   propagate the change, directly or transitively through `Depends on`, to every increment whose
   methods, inputs, images, outputs, or criteria must change. Unchanged increments keep their
   markers, also when renumbered.
-- Keep the resolved versions and the chosen images, also an image that a missing Wave CLI sent to
-  tier 4. Re-resolve an image only when the user asks; when a methods change requires it, such as
-  a version that the user fixes in the document, since nothing else changes a version; when the
-  image lacks a package, such as a support package, which you then declare, with the script's
-  error or coder's report as evidence; or when the image file of an image built from a recipe is
-  lost, which you re-resolve as a new tier-4 image with the same requirements. A re-resolved image
-  is a new image with a new ID, which replaces the old ID only in the increments and input checks
-  for which it is re-resolved. Only their Software and effective parameters rows move to the new
-  ID, splitting a row by `Steps` when other users of the old image share it, with the new image's
-  digest, versions, and effective parameters as the template's rules give them for its tier.
-  While any increment or the input checks still use the old image, it keeps its other rows, its
-  Images row, whose `Used by` lists only those users, and, for a tier-4 image, its Setup pair.
-  When nothing uses it any more, remove its Images row and, for a tier-4 image, its Setup pair,
-  and add a Removed entry for its image check; its registry entry stays.
+- Keep the resolved versions and the chosen images. Re-resolve an image only when the user asks;
+  when a methods change requires it, such as a version that the user fixes in the document, since
+  nothing else changes a version; when the image lacks a package, such as a support package,
+  which you then declare, with the script's error or coder's report as evidence; or when the
+  image file of an image built from a recipe is lost, which you re-resolve as a new tier-4 image
+  with the same requirements. A re-resolved image is a new image with a new ID, which replaces the
+  old ID everywhere in the implementation plan, with the new image's digest, versions, and
+  effective parameters as the template's rules give them for its tier. Remove the old image's
+  Images row and, for a tier-4 image, its Setup pair; its registry entry and image check stay.
 - Reset to pending:
   - the Execution markers of every modified increment;
   - every Finalization marker;
@@ -177,6 +172,6 @@ choose.
 # Output
 
 Return the implementation plan path, whether it was created or updated, the mode, `Version` and
-approval commit, the registry entries added, the tier-4 images and their Setup phases, whether
-the Wave CLI was missing and which images it sent to tier 4, the markers reset, the Removed
-entries added, the Software and effective parameters table, and any stop with its cited section.
+approval commit, the registry entries added, the tier-4 images and their Setup phases, the
+markers reset, the Removed entries added, the Software and effective parameters table, and any
+stop with its cited section.

@@ -146,11 +146,9 @@ runs again. It never pushes, merges, or tags.
 
 `reviewer` never changes a status. No transition can be skipped, and every commit after the
 approval must leave the specification unchanged except for `Status`. At `Coded` without the
-user's approval, a resumed coordinator first runs the phases before Finalization that a
-replanning left pending, keeping `Coded`, then the pending Finalization phases, and repeats
-`coder: full-validation` and `reviewer: implementation-review` only when a phase before them was
-pending. A coordinator
-authorized on a `Verified` or `Released` specification does nothing and reports its status.
+user's approval, a resumed coordinator runs the pending phases in plan order, keeping `Coded`. A
+coordinator authorized on a `Verified` or `Released` specification does nothing and reports its
+status.
 
 ## Revisions
 

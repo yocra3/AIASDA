@@ -52,11 +52,11 @@ person approves a contract, a specification or an analysis methods document, and
   code that makes it pass (GREEN).
 - Every document has one file that is revised in place, and its status records where the work
   stands: `Draft` → `Approved` → `Planned` → `Coded` → `Verified` → `Released`.
-- Failures of the full validation get at most two rounds of fixes, and blocking findings of the
-  implementation review one automatic repair, then a new validation and review. When a delegate
-  finds an ambiguity or missing data, or a validation failure or a blocking review finding
-  remains, the coordinator stops, records it in the implementation plan's Blockers and reports it
-  instead of guessing.
+- Failures of the full validation get at most two rounds of fixes. Blocking findings of the
+  implementation review get one automatic repair, followed by a new validation and review. When a
+  delegate finds an ambiguity or missing data, or a validation failure or a blocking review
+  finding remains, the coordinator stops, records it in the implementation plan's Blockers and
+  reports it instead of guessing.
 
 Validating the contract yourself before authorizing it is recommended, because it shows the
 findings while the document is still being written. Run `reviewer` as the main session with the

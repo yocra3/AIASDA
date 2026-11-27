@@ -24,7 +24,7 @@ Write acceptance criteria with the EARS guide in
 
 | ID | Tier | Image | Contents | Used by |
 | --- | --- | --- | --- | --- |
-| `<ID>` | `<1 registry, 2 BioContainers, 3 Seqera Containers, 4 recipe, or 4 recipe, Wave CLI missing>` | `<URI, or recipe path for tier 4>` | `<packages with versions, or for tier 4 without versions except those that the document fixes>; tests: <framework>; lint: <linter>; <rmarkdown and Pandoc, if present>` | `<increment numbers, input checks>` |
+| `<ID>` | `<1 registry, 2 BioContainers, 3 Seqera Containers, or 4 recipe>` | `<URI, or recipe path for tier 4>` | `<packages with versions, or for tier 4 without versions except those that the document fixes>; tests: <framework>; lint: <linter>; <rmarkdown and Pandoc, if present>` | `<increment numbers, input checks>` |
 
 ## Configuration
 
@@ -179,8 +179,7 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
   every package without a version, except those that the methods document fixes, the test
   framework, the linter, and rmarkdown and Pandoc for a report increment; `coder` chooses its base
   image and resolves the other versions when it builds it. It has one `tester: image-check` and
-  `coder: image-build` pair in Setup. When a missing Wave CLI sent the image to tier 4, its Tier
-  is `4 recipe, Wave CLI missing`.
+  `coder: image-build` pair in Setup.
 
 ## Configuration
 
@@ -279,11 +278,9 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
   `coder: renumber` marker is complete except at a new version in which some increment number
   changes.
 - The Removed section holds one entry per increment removed at a new version, with the phases
-  `tester: remove-tests` then `coder: remove-code`, and one entry per image check of a tier-4
-  image that the plan no longer uses, with only `tester: remove-tests`; it is empty when nothing
-  has been removed. An increment's entry lists all its old files, for example
-  `Removed: 04-report.Rmd, 04-report.sh`, and takes no number in the increment sequence; an image
-  check's entry lists the check's file.
+  `tester: remove-tests` then `coder: remove-code`; it is empty when nothing has been removed.
+  An entry lists all the increment's old files, for example
+  `Removed: 04-report.Rmd, 04-report.sh`, and takes no number in the increment sequence.
 - Finalization always has the five phases of the template, in that order.
 
 ## Blockers

@@ -84,7 +84,7 @@ the analysis rules of that phase, when it has them.
 
 | Section | Phases | Purpose |
 | --- | --- | --- |
-| Removed | `tester: remove-tests`, `coder: remove-code` | At a new version, remove the tests and files of a removed increment; the test support code, `run-tests.sh` included, changes only in the following Setup. With `tester: remove-tests` only, remove the image check of a tier-4 image that the plan no longer uses. |
+| Removed | `tester: remove-tests`, `coder: remove-code` | At a new version, remove the tests and files of a removed increment; the test support code, `run-tests.sh` included, changes only in the following Setup. |
 | Setup | `coder: renumber` | At a new version that renumbers increments, rename their files. |
 | Setup | `tester: image-check`, `coder: image-build`, per tier-4 image | The image check in RED, then the base image, the resolved versions, the pinned recipe, the build, and the registry entry with the installed versions. |
 | Setup | `engineer: software-versions` | After the last image pair, fill the plan's `pending image-build` versions and effective parameters of the tier-4 software. |
@@ -107,11 +107,8 @@ after each replanning, with the registry entries that `engineer` added,
 `<agent>: validation-fix` are committed once the `coder: full-validation` that follows them
 passes. A validation fix checks only what it changed: with `run-tests.sh increment <NN>` for an
 increment that runs on synthetic data, with lint and syntax checks for a `post-run` increment,
-and with `run-tests.sh setup` for a lint fix in the test support code. At `Coded` without
-the user's approval, a resumed coordinator first runs the phases before Finalization that a
-replanning left pending, keeping `Coded`, then the pending Finalization phases, and repeats
-`coder: full-validation` and `reviewer: implementation-review` only when a phase before them was
-pending.
+and with `run-tests.sh setup` for a lint fix in the test support code. At `Coded` without the
+user's approval, a resumed coordinator runs the pending phases in plan order, keeping `Coded`.
 
 ## Test data and test support code
 
@@ -164,10 +161,8 @@ check in its image:
   the document, since nothing else changes a version; when the image lacks a package, which the
   replanning declares, with the script's error or `coder`'s report as evidence; or when the image
   file of an image built from a recipe is lost. A re-resolved image is a new image, with a new ID,
-  and only the Software rows of the increments and input checks for which it is re-resolved move to
-  it. The old image keeps its other rows while anything still uses it; when nothing does, the plan
-  drops it and its Setup pair, and a Removed entry deletes its image check; its registry entry
-  stays.
+  that replaces the old one everywhere in the plan; the old image's registry entry and image check
+  stay.
 - The plan gives a tier-4 image only its requirements: its packages, without versions except
   those that the methods document fixes, the test framework, the linter, and rmarkdown and Pandoc
   for reports. Its Software rows keep `pending image-build` until the image is built.

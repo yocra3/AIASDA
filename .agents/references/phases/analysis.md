@@ -76,9 +76,8 @@ implementation plan, including `<agent>: validation-fix`.
   registry entry, to GREEN.
 - **Skill**: building-container-images.
 - **Steps**:
-  1. On a retry, first remove what the failed attempt added, as building-container-images
-     states. Run tester's image check from the brief and confirm the expected RED. When tester
-     reported that the image already exists and passes, change nothing and report it.
+  1. Run tester's image check from the brief and confirm the expected RED. When tester reported
+     that the image already exists and passes, change nothing and report it.
   2. Build the image that the marker names with building-container-images: it chooses the base
      image, resolves and pins the versions, builds the image, records the installed versions in
      the registry entry, and ends with the image check passing.

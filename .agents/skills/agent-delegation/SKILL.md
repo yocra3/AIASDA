@@ -69,8 +69,10 @@ resolved.
 
 # Failure routing
 
-- Retry each phase at most twice. When the retries are exhausted, return the stop to the
-  coordinator.
+- Retry each phase at most twice, run at most two rounds of `<agent>: validation-fix` for
+  `full-validation` failures, and repair the blocking findings of
+  `reviewer: implementation-review` once, as an attempt of its own. When these are exhausted,
+  return the last failure to the coordinator as a stop.
 - Route code, lint, and GREEN failures to coder, and failed refactoring to cleaner, as a retry of
   that agent's phase for the same step, increment, or section, with the failure. A failed image
   check at the end of `coder: image-build` is a GREEN failure.
@@ -101,15 +103,13 @@ resolved.
   including a lint finding in the frozen test support code of an analysis. A functional failure
   in that frozen code goes instead to `engineer: replanning`, which resets `tester: test-setup`
   and `coder: test-setup`, and also `tester: real-input-check` when the change affects the input
-  checks; run the phases that it leaves pending. Then run `coder: full-validation` again. Run at
-  most two rounds of `<agent>: validation-fix`; when `coder: full-validation` still fails after
-  the second, return its failures to the coordinator as a stop.
-- Repair the blocking findings of `reviewer: implementation-review` once. When any of them is
-  about the contract itself, return them all to the coordinator as a stop. Otherwise route a
-  finding that needs a change of the implementation plan to `engineer: replanning`, and any other
-  by the file it concerns, as `<agent>: validation-fix`, with the routing of `full-validation`
-  failures above; a missing test or check goes to tester. Then run the phases that a replanning
-  left pending, and `coder: full-validation` and `reviewer: implementation-review` again. A
-  blocking finding of that second review is a stop that you return to the coordinator.
+  checks; run the phases that it leaves pending. Then run `coder: full-validation` again.
+- When any blocking finding of `reviewer: implementation-review` is about the contract itself,
+  return them all to the coordinator as a stop. Otherwise route a finding that needs a change of
+  the implementation plan to `engineer: replanning`, and any other by the file it concerns, as
+  `<agent>: validation-fix`, with the routing of `full-validation` failures above; a missing test
+  or check goes to tester. Then run the phases that a replanning left pending, and
+  `coder: full-validation` and `reviewer: implementation-review` again. A blocking finding of
+  that second review is a stop that you return to the coordinator.
 - Never route a failure in an imported nf-core component to an agent: return it to the
   coordinator as a stop, for the user to decide how to resolve it.

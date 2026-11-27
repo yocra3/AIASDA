@@ -34,8 +34,7 @@ with the container runtime of the execution rules in `{Agents_file}`; send outsi
 names, tags, and package names, and never mount project data, for example with Apptainer's
 `--containall`.
 
-On a retry, first remove the uncommitted entry and the image file that the failed attempt added
-under the image ID, as the registry rules allow; `git diff` shows the entry as uncommitted.
+On a retry, overwrite the uncommitted recipe, image file, and entry of the failed attempt.
 
 1. **Base image.** Choose the base image of the image's ecosystem, its latest stable tag, and
    that tag's digest, as the reference defines them.

@@ -46,9 +46,7 @@ single implementation plan and advances the contract to `Planned`. After enginee
 updates the implementation plan without a stop, commit the implementation plan, the contract's
 status change if any, the ER model when engineer created or updated it, and the
 `{Analysis_Images_file}` entries that engineer added, as
-`docs(<spec-slug-id>): plan specification` or `docs(<analysis-id>): plan methods vN`. For a
-methods document, before executing the implementation plan, check that its `Version` equals the
-document's.
+`docs(<spec-slug-id>): plan specification` or `docs(<analysis-id>): plan methods vN`.
 
 Run the implementation plan's pending phases sequentially, in plan order, Finalization included,
 delegating each `<agent>: <phase>` to the named agent.
@@ -80,10 +78,8 @@ When every phase before Finalization is complete, change the contract to `Coded`
 Then run the Finalization phases and stop for the user's implementation review. Change the
 contract to `Verified` and commit only on the user's explicit approval; for a methods document,
 that approval also requires the user's full `run-analysis.sh` run and green `post-run` checks.
-On resume at `Coded` without that approval, run the pending phases in plan order, keeping the
-status at `Coded`: first those before Finalization that a replanning left pending, then the
-pending Finalization phases. When a phase before `coder: full-validation` was pending, also run
-`coder: full-validation` and `reviewer: implementation-review` again.
+On resume at `Coded` without that approval, run the pending phases in plan order, keeping
+`Coded`.
 
 # Stops
 Stop and report to the user, citing the affected contract section or criterion, or implementation
@@ -117,12 +113,12 @@ implementation plan declares or for explicitly requested code documentation or r
 Return the branch, commits, contract path, type, status, and `Version` for a methods document, the
 implementation plan and ER-model paths, non-blocking contract validation findings, the
 `full-validation` evidence with its exact commands, implementation review findings and their
-repair, the implementation plan's Software and effective parameters table when it has one, with
-the images that engineer reports a missing Wave CLI sent to tier 4, the locally generated test
-inputs of a Nextflow specification that the user committed to publish, documentation or release
-actions, and blockers. For a methods document, also return the analysis and render scripts in
-`NN` order, the `run-analysis.sh` command with its optional inclusive `NN` range
-`[FROM [TO]]`, and the `post-run` checks pending after the user's full run, with their commands.
+repair, the implementation plan's Software and effective parameters table when it has one, the
+locally generated test inputs of a Nextflow specification that the user committed to publish,
+documentation or release actions, and blockers. For a methods document, also return the analysis
+and render scripts in `NN` order, the `run-analysis.sh` command with its optional inclusive `NN`
+range `[FROM [TO]]`, and the `post-run` checks pending after the user's full run, with their
+commands.
 """
 
 [[skills.config]]

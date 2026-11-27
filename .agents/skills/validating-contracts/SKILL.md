@@ -97,8 +97,8 @@ With an approval commit, check the diff against the table:
 - Blocking: while `Version` is still the approved one, a change that requires a new `Version`
   under the template's revision rules, including a new step whose output an existing step uses by
   the omission rule, a new step that is not last in execution order, and a step ID that was
-  reused or renumbered. Explain that the change alters how results are computed, while the user
-  may already have run the approved version's scripts, so it needs a new `Version`, which only the
+  reused or renumbered. Explain that the scripts are numbered in execution order and the user may
+  already have run the approved version's, so the change needs a new `Version`, which only the
   user sets.
 - Blocking: a row of the table at the approval commit that was deleted or changed. Approved rows
   are immutable; rows added since that commit may still be edited.
