@@ -52,12 +52,11 @@ what it changes, not from the project:
 
 - **No Nextflow code**: plan it without Nextflow planning.
 - **Nextflow without new processing**: it changes only wiring, channels, configuration,
-  parameters, or the internals of existing components. Apply the Every Nextflow change section
-  of Nextflow planning; search no components and plan no reference implementation.
+  parameters, or the internals of existing components. Apply the Every Nextflow change and
+  Reference implementation sections of Nextflow planning; search no components.
 - **New Nextflow processing**: it requires processing that the pipeline does not perform yet.
-  Also apply the New processing section, which uses nfcore-component-reuse only for those
-  requirements, and the Reference implementation section for each new component that requires
-  reference outputs.
+  Apply the same sections and the New processing section, which uses nfcore-component-reuse
+  only for those requirements.
 
 ## 3. Decompose it in steps
 
@@ -66,7 +65,8 @@ tasks and Execution markers as the template defines them.
 
 ## 4. Map the acceptance criteria
 
-Map each acceptance criterion to the step whose tests verify it, with its verification.
+Map each acceptance criterion, by its ID, to the step whose tests verify it, with its
+verification.
 
 ## 5. Write the execution sections
 
@@ -91,10 +91,10 @@ Replan from the diff between the approval commit in the implementation plan's he
 current specification, `git diff <that commit> -- <path>`. Replanning for implementation
 evidence, with no specification change, follows the same rules.
 
-- Map each changed user story, solution item, and acceptance criterion to the steps that
-  implement or verify it, and propagate the change, directly or transitively through
-  `Depends on`, to every step whose tasks, phases, components, test data, or verification must
-  change. Update the Acceptance criteria coverage rows of every changed, added, and removed
+- Map each changed user story, solution item, and acceptance criterion, a criterion by its ID,
+  to the steps that implement or verify it, and propagate the change, directly or transitively
+  through `Depends on`, to every step whose tasks, phases, components, test data, or verification
+  must change. Update the Acceptance criteria coverage rows of every changed, added, and removed
   criterion.
 - Reset to pending the Execution markers of every modified step and every Finalization marker.
   Unchanged steps keep their markers.
@@ -114,11 +114,13 @@ the implementation plan step, without editing the specification or choosing for 
   `Approval commit` in its header;
 - a required placeholder, input artifact, or framework-profile field cannot be resolved;
 - for new Nextflow processing, nfcore-component-reuse cannot check nf-core;
-- a new Nextflow component requires a reference implementation and `{Agents_file}` declares no
+- a Nextflow test input has no compatible local or public source, and the brief gives no user's
+  commitment to publish a locally generated one, as test-data discovery states;
+- a Nextflow component requires a reference implementation and `{Agents_file}` declares no
   `Nextflow_Reference_Folder`.
 
 # Output
 
 Return the specification identifier, the implementation plan path, whether it was created or
-updated, the mode and approval commit, the markers reset and Removed entries added, and any stop
-with its cited section.
+updated, the mode and approval commit, the markers reset and Removed entries added, the locally
+generated test inputs that the user committed to publish, and any stop with its cited section.

@@ -121,6 +121,8 @@ Blocking:
 
 - An acceptance criterion that does not follow the EARS guide, or that is not testable because
   no test could check it, for example one that relies on a vague term such as "quickly".
+- An acceptance criterion without an ID in the template's form, `AC1`, `AC2`, and so on, or an
+  ID that two criteria share.
 - A user story that no acceptance criterion covers.
 - Acceptance criteria that contradict each other or the Solution Overview.
 - A pending value: `TBD`, `?`, or an unfilled template placeholder such as `{...}`.
@@ -135,9 +137,9 @@ Non-blocking:
 # Report
 
 Write for a reader with little experience in bioinformatics or software. For each finding, name
-the affected section, step, input key, or criterion; say what is missing or inconsistent and why
-it matters for the implementation; and say what the contract must state, not which value to
-choose. Use this structure, writing `None.` under an empty list:
+the affected section, step, input key, or criterion, by its ID; say what is missing or
+inconsistent and why it matters for the implementation; and say what the contract must state,
+not which value to choose. Use this structure, writing `None.` under an empty list:
 
 ```markdown
 # Contract validation: <contract path>

@@ -18,7 +18,8 @@ not already exist.
    structure, applicable technical profiles, and verified development commands.
 3. Propose, for each language of the Tech Stack, the blueprint's toolchain and recommended
    packages and, for a project with R Markdown reports, its report format and packages. Ask the
-   user to accept, edit, or decline each.
+   user to accept, edit, or decline each. In a Nextflow project, also confirm the Nextflow
+   version, which the Nextflow line always carries.
 4. Render `{Agents_file}` from the template. Replace named content placeholders, include the
    observed folder structure, and omit optional fields that do not apply. Include:
    - the Analysis workflow, Analysis layout, and Container execution rules sections only when the

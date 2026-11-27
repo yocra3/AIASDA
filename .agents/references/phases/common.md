@@ -58,7 +58,7 @@ Phases shared by specification and analysis implementation plans, and the delega
 - **Evidence**: the RED reproduction, the changed files, the GREEN commands and results, the lint
   results, and unresolved work.
 - **Stops**: the RED does not reproduce, or a test is invalid or contradicts the contract; report
-  why, and never change the test.
+  why.
 
 ## `coder: full-validation`
 
@@ -99,21 +99,20 @@ Phases shared by specification and analysis implementation plans, and the delega
 
 ## `<agent>: validation-fix`
 
-- **Meaning**: Fix the failures of the `full-validation` report in the files routed to the agent.
-  Not a plan marker: delegated to `coder`, `tester`, or `cleaner` when the `full-validation`
-  report shows a failure in a file that agent owns.
+- **Meaning**: Fix the failures of the `full-validation` report, or the blocking findings of
+  `reviewer: implementation-review`, in the files routed to the agent. Not a plan marker:
+  delegated to `coder`, `tester`, or `cleaner` when agent-delegation routes to it a failure or a
+  finding in a file that the agent owns.
 - **Skill**: writing-code for `coder` and `cleaner`, testing-unit for `tester`.
 - **Steps**:
-  1. Fix only the failures that the brief routes to you, in those files.
-  2. `tester` changes only tests and their static data; `cleaner` only refactors, preserving
-     behavior; `coder` changes no test or its static data. In the frozen test support code of an
-     analysis, fix only lint findings, without changing its behavior.
-  3. Run the failing tests or checks again, then the relevant suite.
-  4. Lint the changed files with the linting skill and fix findings in them.
+  1. Fix only the failures or findings that the brief routes to you, in those files.
+  2. Check only what you changed: run the failing tests or checks again, or, for a review
+     finding, the tests or checks that cover it. Run no wider suite; `coder: full-validation`
+     runs again afterwards.
+  3. Lint the changed files with the linting skill and fix findings in them.
 - **Evidence**: the changed files, and the commands and results of the tests, checks, and lint.
 - **Stops**: the fix needs a change to a file that another agent owns, or to the contract or
-  implementation plan; or a failure in the frozen test support code of an analysis needs more
-  than a lint fix that preserves behavior.
+  implementation plan.
 
 ## `reviewer: contract-validation`
 
@@ -145,10 +144,9 @@ Phases shared by specification and analysis implementation plans, and the delega
 
 ## `engineer: replanning`
 
-- **Meaning**: Update the implementation plan from implementation evidence. Not a plan marker:
-  delegated when implementation evidence shows that the scope, dependencies, phase order,
-  technical decisions, or acceptance-criterion mapping of the implementation plan must change,
-  or that the frozen test support code of an analysis must change or fails functionally.
+- **Meaning**: Update the implementation plan from the implementation evidence that
+  agent-delegation routes to it. Not a plan marker: delegated when a delegate's stop needs a
+  change of the implementation plan.
 - **Skill**: planning-specs for a specification, planning-analysis for a methods document.
 - **Steps**:
   1. Replan with the skill's replanning rules, from the evidence in the brief.

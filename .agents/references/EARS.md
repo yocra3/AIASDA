@@ -12,9 +12,9 @@ It helps ensure that requirements are unambiguous and verifiable.
 
 ## EARS Patterns
 Here are the common EARS patterns to structure acceptance criteria:
-- [ ] THE [System] SHALL [behavior]
-- [ ] WHEN [event] THE [System] SHALL [response]
-- [ ] WHILE [state] THE [System] SHALL [behavior]
-- [ ] WHERE [feature] THE [System] SHALL [behavior]
-- [ ] IF [condition] THEN THE [System] SHALL [response]
-- [ ] WHILE [state] WHEN [event] THE [System] SHALL [response]
+- THE [System] SHALL [behavior]
+- WHEN [event] THE [System] SHALL [response]
+- WHILE [state] THE [System] SHALL [behavior]
+- WHERE [feature] THE [System] SHALL [behavior]
+- IF [condition] THEN THE [System] SHALL [response]
+- WHILE [state] WHEN [event] THE [System] SHALL [response]

@@ -8,8 +8,7 @@ Agent definitions for programming with AI, usable from Codex and Claude Code.
   (`references/`, including the phase reference `phases/`, the shared templates `templates/`, and
   the framework principles), the framework configuration (`config/`, with the model of each
   agent profile in `model-profiles.md`), the agent generator (`scripts/generate_agents.py`), and
-  the version marker (`VERSION`) with its `CHANGELOG.md`. The `AGENTS.md` template lives in the
-  `project-bootstrap` skill.
+  the version marker (`VERSION`). The `AGENTS.md` template lives in the `project-bootstrap` skill.
 - `.codex/`: Codex configuration and the 12 custom agents (`agents/*.toml`), generated from
   `.agents/agents`.
 - `.claude/`: Claude Code settings and the agents (`agents/*.md`), generated from
@@ -19,6 +18,8 @@ Agent definitions for programming with AI, usable from Codex and Claude Code.
   agents, skills, templates and references. It is not installed in projects.
 - `AGENTS.md`, and `CLAUDE.md`, which imports it: the instructions for agents that work on this
   repository. They are repository-only and not installed in projects.
+- `CHANGELOG.md`: the changelog of AI_agents, with every change and the upgrade notes for
+  installed projects. It is repository-only and not installed in projects.
 
 The definitions are kept in one piece. They include Nextflow, Groovy and nf-core profiles and
 skills (`writing-code`, `linting`, `planning-specs`, `generating-specs`, `testing-unit`,
@@ -51,8 +52,10 @@ person approves a contract, a specification or an analysis methods document, and
   code that makes it pass (GREEN).
 - Every document has one file that is revised in place, and its status records where the work
   stands: `Draft` → `Approved` → `Planned` → `Coded` → `Verified` → `Released`.
-- When a delegate finds an ambiguity, missing data or a blocking review finding, the coordinator
-  stops, records it in the implementation plan's Blockers and reports it instead of guessing.
+- Blocking findings of the implementation review get one automatic repair, then a new validation
+  and review. When a delegate finds an ambiguity or missing data, or a blocking review finding
+  remains, the coordinator stops, records it in the implementation plan's Blockers and reports it
+  instead of guessing.
 
 Validating the contract yourself before authorizing it is recommended, because it shows the
 findings while the document is still being written. Run `reviewer` as the main session with the
@@ -163,13 +166,17 @@ links of skills that no longer exist. It records every installed file and its ha
 - `.agents/VERSION` holds the semantic version of these definitions and is always overwritten,
   even when the target changed it. The summary shows the source and installed versions with
   their commit hashes, for example `Source version: 0.9.0 (68f6dfc)`, and warns when the version
-  being installed is lower than the installed one. `.agents/CHANGELOG.md` is the changelog of
-  AI_agents: it lists every change and the upgrade notes for installed projects. A project
-  records its own changes in its root `CHANGELOG.md`, never there.
+  being installed is lower than the installed one. The changelog of AI_agents, with the upgrade
+  notes for installed projects, is this repository's root `CHANGELOG.md`, which is not installed.
 - It shows a summary and asks before changing anything; `--yes` skips that confirmation.
 - A project installed by an older version of the script has no manifest. Every file that differs
   is then overwritten as a conflict, and old files no longer in this repository are listed but
   not deleted.
+
+A project with its own skills in `.agents/skills/` runs
+`python3 .agents/scripts/generate_agents.py` after every install: the installed Codex agents are
+generated without those skills, so every agent can use them in Codex until the agents are
+regenerated.
 
 Then, in the target repository:
 
@@ -178,8 +185,8 @@ Then, in the target repository:
    language of the Tech Stack, a test framework, a linter and recommended packages, and for R
    Markdown reports an output format, by default `BiocStyle::html_document`; accept, edit or
    decline each. `linting`, `testing-unit` and `selecting-container-images` use the declared
-   toolchain. A Nextflow line in the Tech Stack, by default with nf-test and `nextflow lint`,
-   makes the project a Nextflow project.
+   toolchain. A Nextflow line in the Tech Stack, with the Nextflow version and by default nf-test
+   and `nextflow lint`, makes the project a Nextflow project.
 2. Add a `CLAUDE.md` that imports it with `@AGENTS.md`, plus the Claude Code note that skills are
    shared through `.claude/skills`. Run user-facing roles as the main session with
    `claude --agent <name>`; this includes `product-owner`, `data-analyst`,
@@ -194,10 +201,15 @@ Then, in the target repository:
    the build permissions. Ignore the rendered reports, results, figures, test inputs, built images
    and test run outputs (the `results/` folder of each analysis's tests with the default layout).
    For a Nextflow project, define `Nextflow_Reference_Folder`, by default
-   `<Project_Folder>/reference-data/<spec-slug-id>/`, and ignore its `results/` folders.
+   `<Project_Folder>/reference-data/<spec-slug-id>/`, and ignore its `results/` folders; name in
+   `AGENTS.md`, or in a file that it links, any test-data source of the project's own, such as a
+   dataset branch or record, which planning searches with the public test-data sources.
 4. For the analysis workflow, deny Claude Code's `Read` tool on the folders that hold the real
-   data and reference resources in the project's `.claude/settings.json`, for example
-   `"deny": ["Read(/data/**)"]`, so that file contents do not reach the model by accident.
+   data and reference resources in the project's `.claude/settings.json`, with one rule per
+   folder: `Read(/data/**)` for a folder inside the repository, relative to its root, and
+   `Read(//absolute/path/**)` for an absolute path, for example
+   `"deny": ["Read(/data/**)", "Read(//scratch/project/raw/**)"]`, so that file contents do not
+   reach the model by accident.
 
 ## Update
 
@@ -206,7 +218,7 @@ Each agent has one neutral source, `.agents/agents/<name>.md`, whose frontmatter
 `sandbox_mode`, and the Claude Code `tools`, as the
 [agent template](.agents/references/templates/agents.template.md) shows; its body holds the
 instructions. Edit the source, never the generated files, then regenerate the Codex and Claude
-Code agents and the catalog:
+Code agents and, in this repository only, the catalog:
 
 ```bash
 python3 .agents/scripts/generate_agents.py          # write the generated files
@@ -218,4 +230,4 @@ their `name` field (`implementation_coordinator`), as Codex's own examples do.
 
 `craftsman` makes these changes with the `maintaining-framework` skill, following
 `.agents/references/framework-principles.md`. Record each change in the Unreleased section of
-`.agents/CHANGELOG.md` as its net change from the last released version, upgrade notes included.
+the root `CHANGELOG.md` as its net change from the last released version, upgrade notes included.

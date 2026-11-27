@@ -5,10 +5,12 @@ description: Import an approved nf-core module or subworkflow with nf-core tools
 
 # Import nf-core components
 
-Require the plan's exact component type, remote name, pinned `nf-core/modules` commit SHA, and
-pipeline root. Stop if any value is missing or the remote cannot be checked.
+Require the plan's exact component type, remote name, and pinned `nf-core/modules` commit SHA.
+Stop if any value is missing or the remote cannot be checked.
 
-From the pipeline root, or with `--dir <pipeline-dir>`, run exactly one applicable command:
+From the repository root, which is the pipeline root of a Nextflow project, run exactly one
+applicable command; when `{Agents_file}` states another pipeline folder, run it with
+`--dir <that folder>`:
 
 ```console
 nf-core modules install <module> --sha <commit-sha>

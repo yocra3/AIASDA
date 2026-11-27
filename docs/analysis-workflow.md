@@ -18,8 +18,9 @@ are defined in [`.agents/references/phases/`](../.agents/references/phases/).
    go back to the user. Without them, the coordinator creates the task branch and commits the
    approval, `docs(<analysis-id>): approve methods vN`.
 4. `engineer: planning` writes the single implementation plan with planning-analysis, which also
-   selects the container images. The coordinator checks that the plan's `Version` equals the
-   document's and commits it, `docs(<analysis-id>): plan methods vN`.
+   selects the container images. The coordinator commits the plan, with the registry entries
+   that `engineer` added, `docs(<analysis-id>): plan methods vN`, and then, before running it,
+   checks that the plan's `Version` equals the document's.
 5. The coordinator runs the plan's phases in order: Removed, Setup, the increments in `NN` order,
    and Finalization, committing each one when it is green.
 6. When every phase before Finalization is complete, the document is `Coded`. Finalization
@@ -91,17 +92,22 @@ the analysis rules of that phase, when it has them.
 | Setup | `coder: real-config`, `tester: real-input-check` | The real configuration, then the input checks on the real inputs. |
 | Increments, `synthetic` | `tester: test`, `coder: implementation` | Formal output checks in RED, then the increment's script on the test inputs to GREEN. |
 | Increments, `post-run` | `tester: post-run-checks`, `coder: post-run-implementation` | Checks that run only after the user's full run, then the script, validated with lint and syntax checks only. |
-| Finalization | `cleaner: analysis-refactor`, `coder: run-script`, `coder: full-validation`, `reviewer: implementation-review`, `dev-ops: code-documentation` | Refactor all analysis code once, write `run-analysis.sh`, run the full validation, review read-only, and add comments. |
+| Finalization | `cleaner: analysis-refactor`, `coder: run-script`, `coder: full-validation`, `reviewer: implementation-review`, `dev-ops: code-documentation` | Refactor all analysis code once, write `run-analysis.sh`, run the full validation, review read-only, and add comments to the computation and render scripts, shared functions, report sources, and `run-analysis.sh`. |
 
 The delegations that are not plan markers, the retries, and the stops follow the
 [programming workflow](programming-workflow.md#phases).
 
 The coordinator commits each Removed entry, each increment, each Finalization phase, and the plan
-after each replanning, `docs(<analysis-id>): replan methods vN`. In Setup it commits
+after each replanning, with the registry entries that `engineer` added,
+`docs(<analysis-id>): replan methods vN`. In Setup it commits
 `coder: renumber`, `engineer: software-versions`, `coder: real-config`, and
 `tester: real-input-check` each on its own, and each RED and GREEN pair together: each
 `tester: image-check` with its `coder: image-build`, and `tester: test-setup` with
-`coder: test-setup`, so a phase that ends in RED is never committed alone. At `Coded` without
+`coder: test-setup`, so a phase that ends in RED is never committed alone. The changes of
+`<agent>: validation-fix` are committed once the `coder: full-validation` that follows them
+passes. A validation fix checks only what it changed: with `run-tests.sh increment <NN>` for an
+increment that runs on synthetic data, with lint and syntax checks for a `post-run` increment,
+and with `run-tests.sh setup` for a lint fix in the test support code. At `Coded` without
 the user's approval, a resumed coordinator first runs the phases before Finalization that a
 replanning left pending, keeping `Coded`, then the pending Finalization phases, and repeats
 `coder: full-validation` and `reviewer: implementation-review` only when a phase before them was
@@ -121,11 +127,12 @@ Agents never compute on the real data.
   frozen: only a Setup phase changes it. A lint finding in it may be fixed without changing its
   behavior; any other change, or a functional failure, goes to `engineer: replanning`, which
   resets both `test-setup` phases, and `tester: real-input-check` when the input checks change.
+- `run-tests.sh` records the exit status of every script it runs in `exit-status.tsv` of the
+  test run folder, which the checks of successful execution read.
 - On the real data, agents run only the input checks, which report failures without values.
 - The same code runs on the test and real data, through two configuration files.
 - Tests check form, not results: files, formats, columns, row counts relative to an input,
-  provenance files, report sections, and reproducibility. They never check statistics or other
-  values.
+  provenance files, and report sections. They never check statistics or other values.
 
 `run-tests.sh`, in `{Analysis_Test_Code_Folder}`, runs on the host and starts each script and
 check in its image:
@@ -148,10 +155,12 @@ check in its image:
 - Each image also provides the support packages, such as for data handling, input and output, or
   figures, that the plan declares for its increments or the input checks, starting from the
   packages of the Tech Stack and, for reports, the package of the report format. A replanning
-  re-resolves an image only on the user's request, for a methods change, or when implementation
-  shows that it fails, such as by lacking a support package; a re-resolved image is a new image,
-  with a new ID, and only the Software rows of the increments and input checks for which it is
-  re-resolved move to it. The old image keeps its other rows while anything still uses it; when
+  re-resolves an image only on the user's request; for a methods change, such as a version that
+  the user fixes in the document, since nothing else changes a version; when a script's error
+  shows that the image lacks a package, which the replanning declares; or when the image file of
+  an image built from a recipe is lost. A re-resolved image is a new image, with a new ID, and
+  only the Software rows of the increments and input checks for which it is re-resolved move to
+  it. The old image keeps its other rows while anything still uses it; when
   nothing does, the plan drops it and its Setup pair, and a Removed entry deletes its image
   check; its registry entry stays.
 - The plan gives a tier-4 image only its requirements: its packages, without versions except
@@ -169,10 +178,16 @@ check in its image:
   pending versions and effective parameters from that entry, and a replanning that adds a tier-4
   image, also by re-resolving one, runs it again.
 - An image check runs only while its image is built; once it passes, the image is assumed
-  correct, and neither `run-tests.sh` nor `run-analysis.sh` runs it again. It stays in the
-  repository as the record of the image's requirements. When an image fails later, the failure
-  is diagnosed, with its image check for a tier-4 image, and a replanning replaces the image with
-  a new one.
+  correct, and no agent, `run-tests.sh` or `run-analysis.sh` runs it again. It stays in the
+  repository as the record of the image's requirements. When a script later fails because its
+  image lacks a package, the script's error goes to a replanning, which replaces the image with a
+  new one; when it fails because of an incompatible version of a package, in an image of any
+  tier, the user fixes the version in the methods document, a methods change under its revision
+  rules, and the replanning that follows re-resolves the image. A lost image file built from a
+  recipe also goes to a replanning, which plans a new tier-4 image with a new ID, registry entry,
+  image check and build, and runs `engineer: software-versions` again. An unavailable registry
+  image of tiers 1 to 3 stops for the user, without replanning: the user pulls it again by its
+  digest.
 - Recipes are versioned in `{Analysis_Recipes_Folder}`; built images are not.
 
 ## Versions and revisions

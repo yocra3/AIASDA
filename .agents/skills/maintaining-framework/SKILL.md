@@ -45,15 +45,21 @@ repository does not provide enough evidence for a proposal.
   ```
 
   It writes `.claude/agents/<name>.md` and `.codex/agents/<name>.toml` from each source, with the
-  name each environment expects, and `docs/catalog.md` where the repository keeps one. It lists,
+  name each environment expects, and `docs/catalog.md` only in the AI_agents repository, where the
+  catalog exists, or with `--catalog`; the catalog, like `docs/`, is not installed. It lists,
   and never changes, agent files without a source, such as a project's own agents. It rejects a
   source whose `skills` differ from its Skills section or whose `profile` is not in the table.
 - Review the regenerated files with read-only `git diff -- .claude/agents .codex/agents docs`.
   Every difference must follow from the change to the sources; report any other. When the
   generator rejects a source, fix the source; do not edit the generator only to make it pass.
 - As the final verification, run the generator with `--check`, which writes nothing and exits
-  non-zero when a generated file is out of date, and parse every generated `.toml` with a TOML
-  parser.
+  non-zero when a generated file is out of date, and parse every generated `.toml` and
+  `.codex/config.toml` with Python 3.11 or later, whose standard library has `tomllib`; the
+  default `python3` may lack it:
+
+  ```bash
+  python3.11 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('.codex/agents/*.toml') + ['.codex/config.toml']]"
+  ```
 
 # Skills
 
@@ -95,16 +101,15 @@ entry to the delegate, complete on its own, in this format:
 - After moving, renaming, or removing content, search the repository for its old names, paths,
   and section titles, and fix every dangling reference.
 - In the AI_agents repository only, where the framework is developed, update, where they
-  describe what changed: the Unreleased section of `{Agents_Folder}/CHANGELOG.md`, rewriting any
-  entry that the change supersedes so that it states the net change from the last released
-  version; `README.md`, whose figure of each workflow is a user-facing summary; and
-  `docs/programming-workflow.md` and `docs/analysis-workflow.md`, which hold the detailed figure
-  of each flow. In a
-  project that installs the framework, skip this step: these documents describe the framework
-  and change only upstream.
-- Regenerate the agents, which also regenerates `docs/catalog.md` from the agent and skill
-  descriptions and the first sentence of each template and reference; keep that sentence a
-  description of the file.
+  describe what changed: the Unreleased section of the repository's root `CHANGELOG.md`, which
+  is not installed in projects, rewriting any entry that the change supersedes so that it states
+  the net change from the last released version; `README.md`, whose figure of each workflow is a
+  user-facing summary; and `docs/programming-workflow.md` and `docs/analysis-workflow.md`, which
+  hold the detailed figure of each flow. In a project that installs the framework, skip this
+  step: these documents describe the framework and change only upstream.
+- In the AI_agents repository, regenerating the agents also regenerates `docs/catalog.md` from
+  the agent and skill descriptions and the first sentence of each template and reference; keep
+  that sentence a description of the file.
 
 # Output
 

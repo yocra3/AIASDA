@@ -36,7 +36,6 @@ Read and respect the current `{Agents_file}` if it exists.
 - [ ] Draft the ADD following the [ADD template](ADD.template.md)
   - Ensure each section is filled out with relevant information.
   - Keep the document concise, aiming for clarity and brevity.
-  - Put a TOC at the start of the document.
 
 ### Step 3: Review and Finalize
 

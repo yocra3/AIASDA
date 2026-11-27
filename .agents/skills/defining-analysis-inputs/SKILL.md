@@ -17,7 +17,10 @@ and the section records only the shape of what the analysis uses.
   user names or the single match in `{Analysis_Methods_Folder}`; ask when several match. Change
   only its Input data section. If the document has an approval commit,
   `docs(<analysis-id>): approve methods vN`, tell the user that the change also needs a row in its
-  version control table and `Status` back at `Draft`, which `data-analyst` records.
+  version control table and `Status` back at `Draft`, which `data-analyst` records, and a new
+  `Version`, which only the user sets, as the Versions and revisions rules of the methods
+  template, `{Agents_Folder}/references/templates/analysis-methods.template.md`, state for a
+  change to Input data.
 - With no methods document and no `data-analyst` session: stop, and explain that the analysis
   must first be started with `data-analyst`. Never create the methods document, not even empty.
 

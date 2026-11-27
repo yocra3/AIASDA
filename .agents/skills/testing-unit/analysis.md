@@ -16,33 +16,30 @@ image of the implementation plan's Input checks section.
 
 ## Allowed and forbidden output checks
 
-These rules override the skill's general guidance on reference outputs and test doubles.
-
 - Check only formal properties: file existence at the configured path, format and parseability,
   column names and types, row counts relative to an input (for example, one row per sample in the
-  samplesheet, read at check time), successful execution, the provenance files as defined below,
-  seed reproducibility, and report rendering and sections.
+  samplesheet, read at check time), successful execution, read from the script's `exit_code`
+  row in `exit-status.tsv` of `{Analysis_Test_Run_Folder}`, which `run-tests.sh` writes, the
+  provenance files as defined below, and report rendering and sections.
 - Do not use reference outputs or snapshots of values, and do not assert statistics, p-values,
   effect sizes, numbers of significant features, or any other value that depends on the results.
   Do not fix row counts to the size of the test inputs.
-- Test scripts from the outside through their output files; do not call their internal functions
-  or inspect their variables, so tests survive refactoring.
+- Test scripts from the outside through their output files, without test doubles; do not call
+  their internal functions or inspect their variables, so tests survive refactoring.
 
 ## Image checks
 
-Write one image check per tier-4 image, a Bash script run on the host that finds the image
-through its `{Analysis_Images_file}` entry and runs read-only commands in it. It stays in the
-repository as the record of the image's requirements, used to diagnose a later failure of the
-image. It checks that the entry and its image file exist, that the image provides every package
-of the image's Contents in the Images table, the test framework and the linter listed there, and
-rmarkdown and Pandoc when listed, and that each version given there matches. Contents give only
-the versions that the methods document fixes; the check tests no other version, since the build
-resolves them. A
-missing entry or image file means the image is missing.
+Write one image check per tier-4 image, a Bash script run on the host that finds the image through
+its `{Analysis_Images_file}` entry and runs read-only commands in it. It stays in the repository as
+the record of the image's requirements. It checks that the entry and its image file exist, that the
+image provides every package of the image's Contents in the Images table, the test framework and the
+linter listed there, and rmarkdown and Pandoc when listed, and that each version given there
+matches. Contents give only the versions that the methods document fixes; the check tests no other
+version, since the build resolves them. A missing entry or image file means the image is missing.
 
 ## Setup tests
 
-Write the setup tests in the language of the Input checks section, with its framework. They test
+Write the setup tests in the language of the Input checks section. They test
 the test support code from the outside, through the files it writes, its exit status, and its
 messages, and check that:
 
@@ -67,9 +64,10 @@ test support code creates, and never read the user's `INPUT_<NAME>` data.
 
 ## Frameworks
 
-Each increment's output checks use the framework of the language profile for the increment's
-`Language`, in the increment's image. Name each test file with the increment's two-digit `NN` and
-slug in the framework's pattern.
+Each increment's output checks use the test framework that the Tech Stack of `{Agents_file}`
+declares for the increment's `Language`, in the increment's image, and the setup tests the one it
+declares for the language of the Input checks section, never a language profile's default. Name
+each test file with the increment's two-digit `NN` and slug in the framework's pattern.
 
 ## Check modes
 
@@ -84,8 +82,8 @@ its `post-run` mode; in these rules, `synthetic` mode and `post-run` mode mean t
 - In `synthetic` mode, checks read the folders defined by the test configuration. In `post-run`
   mode, they load the real configuration and read the version folders written by the user's full
   run, read-only.
-- Skip mode-specific checks with an explicit reason: exit status and reproducibility checks run in
-  `synthetic` mode only, and checks of `post-run` increments run in `post-run` mode only.
+- Skip mode-specific checks with an explicit reason: exit status checks run in `synthetic` mode
+  only, and checks of `post-run` increments run in `post-run` mode only.
 
 ## Provenance
 
@@ -98,16 +96,10 @@ its script completed.
 
 ## Reports
 
-- Render each report through its render script in `synthetic` mode. Check the exit status, that
-  the rendered file exists in the configured reports folder, and that its headings contain the
-  headings of the increment's entry in the implementation plan's Reports, in order.
+- Render each report through its render script in `synthetic` mode. Check its exit status in
+  `exit-status.tsv`, that the rendered file exists in the configured reports folder, and that its
+  headings contain the headings of the increment's entry in the implementation plan's Reports, in
+  order.
 - Check that rendering creates or modifies no file in the results or figures folders, by comparing
   their file listings and checksums before and after rendering.
 - Do not assert values shown in tables or figures, or computed by the report.
-
-## Reproducibility
-
-When a criterion requires it, run the execution a second time with `ANALYSIS_OUTPUT_ROOT` set to
-`{Analysis_Test_Rerun_Folder}` and compare the criterion's files in `RESULTS_DIR` of both runs
-byte for byte. Compare only files in `RESULTS_DIR`; never compare figures or rendered reports,
-whose metadata may embed timestamps.

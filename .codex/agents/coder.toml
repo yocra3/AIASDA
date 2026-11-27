@@ -17,7 +17,7 @@ evidence.
 # Skills
 Follow the phase instructions in the delegation exactly; they name the skill to use among these:
 - writing-code: to write or change code, with the language and project profiles that apply.
-- linting: to lint the files you change, when the phase instructions say so.
+- linting: to lint the files that the phase instructions name.
 - building-container-images: to write a container image's recipe, build it, and add its
   registry entry.
 - importing-nf-core: to import an nf-core module or subworkflow.

@@ -52,7 +52,6 @@ When the specified behavior will be implemented with Nextflow or nf-core, also l
   - [ ] If none exists, create one specification and record its stable identifier.
   - [ ] If multiple candidates exist, stop and ask the user; do not create another file.
   - [ ] A fix, enhancement, or new revision of the same work belongs in its existing file.
-  - [ ] When approved changes alter an existing specification, reopen that file at `Draft`.
 ### Step 3: Define the Problem:
   - [ ] Clearly outline the problem that we aim to solve.
 ### Step 4: List User Stories:
@@ -65,6 +64,9 @@ When the specified behavior will be implemented with Nextflow or nf-core, also l
 ### Step 6: Set Acceptance Criteria:
   - [ ] Write the criteria within the template's limit.
   - [ ] Follow the [EARS format guide](../../references/EARS.md).
+  - [ ] When updating a specification, keep the ID of every existing criterion, even when its text
+    changes; give a new criterion the next number after the highest ID ever used, and never
+    renumber or reuse the ID of a removed one.
 ### Step 7: Resolve the spec-slug-id:
   - [ ] Reuse the existing specification identifier when updating its file.
   - [ ] Otherwise create a short-name identifier based on the type and title.

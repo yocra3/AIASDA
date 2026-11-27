@@ -29,7 +29,8 @@ Load the bundled profiles that apply to the changed files.
   [Nextflow reference implementation](nextflow-reference.md).
 - Scripts, reports, configurations, test support code, and `run-analysis.sh` of the
   implementation plan of an analysis methods document: additionally the
-  [analysis guidelines](analysis.md).
+  [analysis guidelines](analysis.md), which take precedence over the language guidelines and the
+  general guidance where they differ.
 
 ## General guidance
 

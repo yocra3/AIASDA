@@ -23,7 +23,8 @@ the [README](../README.md#workflows); the phases are defined in
 6. The coordinator runs the phases that the plan declares, in plan order: the Removed entries,
    then each step, then Finalization, committing each one when it is green.
 7. When every phase before Finalization is complete, the specification is `Coded`. Finalization
-   runs a full validation and an independent implementation review.
+   runs a full validation and an independent implementation review. Blocking review findings
+   get one automatic repair, then a new validation and review.
 8. The user reviews the implementation. On the user's approval, the specification is
    `Verified`.
 9. On request, `dev-ops` documents code or releases a version, which sets `Released`.
@@ -48,7 +49,7 @@ flowchart TD
         T["tester: test<br/>RED"] --> C["coder: implementation<br/>GREEN"] --> CL["cleaner: refactor<br/>REFACTOR"] --> CM["commit"]
     end
     INC --> CO["specification: Coded"]
-    CO --> FI["Finalization<br/>coder: full-validation, fixes committed,<br/>reviewer: implementation-review"]
+    CO --> FI["Finalization<br/>coder: full-validation, fixes committed,<br/>reviewer: implementation-review,<br/>one repair of blocking findings"]
     FI --> HR{{"Human implementation review"}}
     HR --> VE["specification: Verified"]
     VE -. on request .-> DO["dev-ops<br/>documentation, release: Released"]
@@ -61,13 +62,15 @@ flowchart TD
 - The specification, `{Specs_Folder}/<spec-slug-id>.spec.md`, holds the product decisions of one
   work item and its acceptance criteria.
 - The implementation plan, `{Plans_Folder}/<spec-slug-id>.plan.md`, holds only engineering
-  decisions: the test data, the component design, the mapping of each acceptance criterion to
-  exactly one step, the ordered steps with their phase markers, the Removed entries, Finalization,
-  and the Blockers that the coordinator records. Its header records the approval commit it was
-  planned from.
+  decisions: the test inputs, the component design, the required properties of each reference
+  implementation's outputs, the mapping of each acceptance criterion to exactly one step, the
+  ordered steps with their phase markers, the Removed entries, Finalization, and the Blockers
+  that the coordinator records. Its header records the approval commit it was planned from.
 - The ER model, from data-modeling, exists only when persistent data change.
 - The reference implementation of a Nextflow component goes in `{Nextflow_Reference_Folder}`:
-  versioned scripts in `scripts/` and generated, untracked data in `results/`.
+  versioned scripts in `scripts/`, `tester`'s validations and `coder`'s generation scripts, and
+  generated, untracked data in `results/`, with the manifest that records the paths, checksums,
+  and provenance of the generated files.
 
 ## Phases
 
@@ -82,19 +85,24 @@ reference outputs has snapshots, derived from them, and the nf-tests of other st
 assertions.
 
 Nextflow planning depends on each specification, not on the project. A specification that
-changes no Nextflow code is planned like any other. One that changes only wiring, channels,
-configuration, parameters, or the internals of existing components gets the default phases,
-without a component search or a reference implementation. One that needs new processing also
-gets a search of local and nf-core components for that processing, with nfcore-component-reuse,
-and a reference implementation for each new component that requires reference outputs.
+changes no Nextflow code is planned like any other. In one that changes Nextflow code, a
+reference implementation is the default: every new or modified local component that produces or
+modifies files gets one, a modified component from scratch, as a new one; only a change that
+produces or modifies no file, such as wiring, channels, configuration, or parameters that leave
+every output unchanged, gets the default phases, with explicit assertions. Only a specification
+that needs new processing gets a search of local and nf-core components for that processing,
+with nfcore-component-reuse. Test inputs come from the repository or from public sources,
+nf-core/test-datasets first; only when none provides one may it be generated locally, with the
+user's commitment to publish it, which the plan and the coordinator's report record. Test-data
+files are never committed to the pipeline repository.
 
 | Section | Phases | Purpose |
 | --- | --- | --- |
 | Removed | `tester: remove-tests`, `coder: remove-code` | Remove the tests and code of a removed step or criterion. |
 | Steps | `tester: test`, `coder: implementation`, `cleaner: refactor` | Default: RED, GREEN, and REFACTOR of one step. |
 | Steps | `coder: direct-implementation` | A step that no test can observe, such as configuration or scaffolding; the plan says why. |
-| Steps, Nextflow | `coder: import-nf-core` | Import an existing nf-core module or subworkflow with nf-core tools instead of rewriting it, at the plan's pinned SHA. Imported components are never linted or edited: an error traced to one stops the workflow, and the user decides how to resolve it. |
-| Steps, Nextflow | `tester: reference-validation`, `coder: reference-generation` | Before the default phases of a new component: validations of independently generated reference outputs, in RED, then the reference outputs until GREEN. |
+| Steps, Nextflow | `coder: import-nf-core` | Import an existing nf-core module or subworkflow with nf-core tools, from the repository root, instead of rewriting it, at the plan's pinned SHA. Imported components are never linted or edited: an error traced to one stops the workflow, and the user decides how to resolve it. |
+| Steps, Nextflow | `tester: reference-validation`, `coder: reference-generation` | Before the default phases of a new or modified component that produces or modifies files: validations of independently generated reference outputs, in RED, then the reference outputs until GREEN. |
 | Finalization | `coder: full-validation`, `reviewer: implementation-review` | Run the complete suite and lint every changed file except imported nf-core components, without fixing; then review read-only against the specification and the plan. |
 
 Delegations that are not plan markers:
@@ -103,7 +111,13 @@ Delegations that are not plan markers:
 - `engineer: planning`, after the approval commit, and `engineer: replanning`, when
   implementation evidence shows that the plan must change;
 - `<agent>: validation-fix`, when the `full-validation` report shows a failure, to the agent
-  responsible for the failing file. Then `coder: full-validation` runs again.
+  responsible for the failing file, which checks only what it changed. Then
+  `coder: full-validation` runs again.
+- One repair of the blocking findings of `reviewer: implementation-review`: each finding goes as
+  `<agent>: validation-fix` to the agent responsible for its file, or to `engineer: replanning`
+  when it needs a plan change; then `coder: full-validation` and the review run again. A finding
+  about the specification itself, or a blocking finding of the second review, stops for the
+  user.
 
 A failed phase is retried a few times by the agent responsible for the failure, as
 [agent-delegation](../.agents/skills/agent-delegation/SKILL.md#failure-routing) details. A stop
@@ -111,8 +125,10 @@ that it does not route is never retried: the coordinator records it in the plan'
 reports it to the user.
 
 The coordinator commits each Removed entry, each step, and each Finalization phase with its
-markers, and the plan after each replanning, `docs(<spec-slug-id>): replan specification`. It
-never pushes, merges, or tags.
+markers, and the plan after each replanning, `docs(<spec-slug-id>): replan specification`. The
+changes of `<agent>: validation-fix` are committed once the `coder: full-validation` that
+follows them passes: with its marker, or, in the repair of review findings, before the review
+runs again. It never pushes, merges, or tags.
 
 ## Status ownership
 

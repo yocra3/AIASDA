@@ -26,17 +26,15 @@ implementation plan, including `<agent>: validation-fix`.
   `run-tests.sh synthetic` without `NN`. Otherwise the setup tests and the input checks run only
   in their Setup phases and within `run-tests.sh synthetic <NN>`.
 - An image check runs only in `tester: image-check` and `coder: image-build`; once it passes, the
-  image is assumed correct. When an image fails later, such as when it lacks a tool that a script
-  needs, stop and report the failure, with the result of its image check for a tier-4 image, run
-  to diagnose it: the image goes back to generation through `engineer: replanning`, as a new
-  image.
+  image is assumed correct, and no phase runs its check again. When a script fails because its
+  image lacks a package or has an incompatible version of one, or an image is unavailable, such
+  as an unreachable registry or a missing image file, stop without rebuilding or replacing the
+  image, and report its ID and the error as evidence.
 - The test support code is the test configuration, `run-tests.sh`, the reference subset script,
   the synthetic data generator, and the input checks. Once `coder: test-setup` is GREEN, it is
   frozen: only a Setup phase changes it, and an `<agent>: validation-fix` may fix lint findings
   in it without changing its behavior. When another phase needs to change it, or it fails
-  functionally, stop and report it; the change needs an `engineer: replanning` that resets
-  `tester: test-setup` and `coder: test-setup`, and also `tester: real-input-check` when the
-  change affects the input checks.
+  functionally, stop and report it; the change needs an `engineer: replanning`.
 - Read or run nothing on the user's real inputs, except as `tester: real-input-check` defines.
 
 ## `coder: renumber`
@@ -84,7 +82,7 @@ implementation plan, including `<agent>: validation-fix`.
      the registry entry, and ends with the image check passing.
 - **Evidence**: the skill's output.
 - **Stops**: the RED does not reproduce, or the image check is invalid or contradicts the
-  implementation plan: report why, and never change the check; and the skill's stops.
+  implementation plan: report why; and the skill's stops.
 
 ## `engineer: software-versions`
 
@@ -132,7 +130,7 @@ implementation plan, including `<agent>: validation-fix`.
   the lint results.
 - **Stops**: a Test data rule cannot be applied; a reference resource is not at its Location,
   naming the missing file; or the RED does not reproduce, or a setup test is invalid or
-  contradicts the implementation plan: report why, and never change the test.
+  contradicts the implementation plan: report why.
 
 ## `coder: real-config`
 
@@ -197,7 +195,7 @@ implementation plan, including `<agent>: validation-fix`.
      `{Analysis_Shared_Functions_file}`.
   3. Preserve behavior: the same outputs, file names, provenance, seeds, and configuration keys,
      and every script still runnable line by line. Do not modify the real configuration, the
-     tests, the test support code, the test inputs, the image recipes, or `run-analysis.sh`.
+     test support code, the test inputs, the image recipes, or `run-analysis.sh`.
   4. Run the full run again and confirm GREEN, validating `post-run` increments with lint and
      syntax checks only, and lint the changed files with the linting skill, fixing findings in
      them.
@@ -220,8 +218,9 @@ implementation plan, including `<agent>: validation-fix`.
 - **Meaning**: Add comments to the analysis code.
 - **Skill**: documenting-code.
 - **Steps**:
-  1. Document the scripts, shared functions, and report sources of the implementation plan, as
-     documenting-code's analysis profile defines it.
+  1. Document the computation and render scripts, shared functions, report sources, and
+     `run-analysis.sh` of the implementation plan, as documenting-code's analysis profile defines
+     it; never the test support code or the tests.
   2. Check that every added or removed line in the diff is blank, a full-line comment starting
      with `#` after indentation, or part of an HTML comment in a `.Rmd` file, and that every
      shebang is unchanged.
@@ -271,3 +270,11 @@ Each of these rules follows the entry of its phase in [common.md](common.md).
   `run-analysis.sh`.
 - Also report the result of the setup tests, the input checks, and each increment's checks, and
   the increment or check of every failure.
+
+### `<agent>: validation-fix`
+
+- Check what you changed as follows: the scripts, report sources, or checks of a `synthetic`
+  increment, or a shared function, with `run-tests.sh increment <NN>` of each increment that they
+  belong to or that uses the function, and `run-tests.sh synthetic <NN>` to locate a failure;
+  the files of a `post-run` increment and `run-analysis.sh` with lint and syntax checks only,
+  never running them; and a lint fix in the frozen test support code with `run-tests.sh setup`.

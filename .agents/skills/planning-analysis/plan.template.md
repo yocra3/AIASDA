@@ -260,9 +260,8 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
   `{Analysis_Results_Version_Folder}`, `{Analysis_Figures_Version_Folder}`, and
   `{Analysis_Reports_Version_Folder}`.
 - Acceptance criteria are formal only: file existence, format, column names and types, row
-  counts relative to an input, successful execution, seed reproducibility on synthetic data,
-  report rendering, and report sections. A reproducibility criterion applies only to an increment
-  with a row in Seeds and covers its outputs in `RESULTS_DIR`. Never write a provenance criterion.
+  counts relative to an input, successful execution, report rendering, and report sections.
+  Never write a provenance criterion.
   Name outputs by their configuration folder, for example `RESULTS_DIR/de-results.tsv`. Never
   depend on analysis results, such as a number of significant genes, or on the size of the test
   data, such as a fixed number of rows.

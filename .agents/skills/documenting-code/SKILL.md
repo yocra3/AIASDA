@@ -24,9 +24,9 @@ Apply conventions in this order:
 
 - Language profiles, whenever the documented files use that language: [R](references/R.md),
   [Python](references/python.md), and [Bash](references/bash.md).
-- Scripts, shared functions, and reports of the implementation plan of an analysis methods
-  document: additionally the [analysis guidelines](analysis.md), which take precedence where
-  stricter.
+- The analysis code of the implementation plan of an analysis methods document, as the
+  [analysis guidelines](analysis.md) name it: additionally those guidelines, which take
+  precedence over the language profiles and this skill's generic rules where stricter.
 
 ## Workflow
 

@@ -32,6 +32,7 @@ revision of the same work reopens this file at Draft.
 
 ## Acceptance Criteria
 
-{At most 9 criteria, in EARS format, that define when the specification is complete:}
+{At most 9 criteria, in EARS format, that define when the specification is complete, each with
+a stable ID, `AC1`, `AC2`, and so on:}
 
-- [ ] EARS format
+- **AC1**: EARS format

@@ -16,7 +16,7 @@ or `CLAUDE.md` in projects.
 - Work in steps. Between steps, review the diff and report errors or inconsistencies before
   continuing.
 - Evaluate compatibility and upgrade notes against the last released version, the newest dated
-  section of `.agents/CHANGELOG.md`.
+  section of the root `CHANGELOG.md`.
 - Write repository content in English; the conversation may use another language.
 
 ## Commits

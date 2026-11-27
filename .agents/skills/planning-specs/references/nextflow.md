@@ -60,8 +60,7 @@ when the component is consumed unchanged; represent any new consuming behavior s
 For `import-nf-core`, plan one `coder: import-nf-core` phase, which uses `importing-nf-core`, and no
 local TDD cycle or cleaner phase for the imported component. Record the exact component type,
 remote name and pinned `nf-core/modules` commit SHA, and preserve the component's declared
-containers. Add the exact pipeline root to the plan so `importing-nf-core` can execute without
-inferring it.
+containers.
 
 For every reference command and new executable component, record an exact, architecture-compatible
 container and an Apptainer-compatible URI. Prefer an immutable image from
@@ -71,8 +70,15 @@ software version, Apptainer invocation, and required bind mounts.
 
 ## Reference implementation
 
-Only for a new component that requires reference outputs. Resolve `{Nextflow_Reference_Folder}`
-from `{Agents_file}`, and also resolve:
+A reference implementation is the default. Plan one for every new or modified local component
+that produces or modifies files: every `new` and `modify-local` component, and every
+`local-wiring` change that changes the files a component produces. Only a change that produces
+or modifies no file, such as wiring, channels, configuration, or parameters that leave every
+output unchanged, uses the default phases, with explicit assertions. A `modify-local` component
+goes through the full cycle from scratch, as a new one does.
+
+For each component with a reference implementation, resolve `{Nextflow_Reference_Folder}` from
+`{Agents_file}`, and record in the component's Reference outputs entry of the plan:
 
 - the required reference outputs and the constraints ensuring their independence from
   production;
@@ -94,5 +100,5 @@ Declare the component's phases in this order:
 that the last three follow in such a step.
 
 Reference generation and validation scripts and the generated reference data belong in
-`{Nextflow_Reference_Folder}`. Record provenance, checksums, containers, commands and
-reproduction information required to recreate the artifacts from an empty workspace.
+`{Nextflow_Reference_Folder}`. Record no path, checksum, or provenance of a generated file in
+the plan: `coder` records them in the manifest in `results/`.

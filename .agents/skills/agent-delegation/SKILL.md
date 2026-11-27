@@ -45,10 +45,13 @@ Send the delegate, in this order:
      and replanning, the entry only.
 4. The earlier evidence that the entry uses, such as tester's exact command and RED result for
    the coder phase that follows it, tester's image check command for `coder: image-build`, the
-   `full-validation` report for `reviewer: implementation-review`, the failures routed for
-   `<agent>: validation-fix`, or the evidence that requires `engineer: replanning`.
+   `full-validation` report for `reviewer: implementation-review`, the failures or review
+   findings routed for `<agent>: validation-fix`, or the evidence that requires
+   `engineer: replanning`.
 5. On a retry, the previous attempt's failure, with its commands and messages, and the retry
    number.
+6. On resume after a stop, the user's direction that resolves it, such as the commitment to
+   publish a locally generated test input of a Nextflow specification.
 
 Add no instruction that changes what the entry requires. For `reviewer: contract-validation`,
 send only the contract path, the request to validate it, and the entry.
@@ -62,8 +65,7 @@ resolved.
 - A result without the entry's evidence, or with changes outside the phase's scope, is a failure
   of the phase.
 - A reported stop is never retried; return it to the coordinator's stop handling, except the
-  stops that Failure routing routes: coder's report of an invalid test or of a RED that does not
-  reproduce, and a stop that only needs a change of the implementation plan.
+  stops that Failure routing routes.
 
 # Failure routing
 
@@ -79,10 +81,19 @@ resolved.
   then runs again, or confirms it valid with its reasons, and with a run that shows a valid RED
   when the RED did not reproduce, which makes it a stop that you return to the coordinator with
   both reports.
-- A stop that only needs a change of the implementation plan, including a change or a functional
-  failure of the frozen test support code of an analysis and the failure of an image of an
-  analysis, goes to `engineer: replanning` with that evidence; then run the phases that the
-  replanning leaves pending.
+- A stop that only needs a change of the implementation plan goes to `engineer: replanning` with
+  that evidence; then run the phases that the replanning leaves pending. It needs one when the
+  scope, dependencies, phase order, technical decisions, or acceptance-criterion mapping of the
+  implementation plan must change; when the frozen test support code of an analysis must change
+  or fails functionally; when a script of an analysis fails because its image lacks a package,
+  with the script's error as evidence; or when the image file of an image built from a recipe,
+  as for tier 4, is lost, which the replanning replaces with a new image. Two image stops are not
+  one, and go to the coordinator: an unavailable image pulled from a registry by its digest, of
+  tiers 1 to 3, is an environment stop, which the user resolves by pulling it again by that
+  digest, without replanning; and a script's error that
+  shows an incompatible version of a package, in an image of any tier, is a stop for the user,
+  who fixes the version in the methods document, a methods change under its revision rules,
+  after which a replanning re-resolves the image.
 - Route each `full-validation` failure by file, as `<agent>: validation-fix`, by the phase that
   changed the file: tests, image checks, and their static data to tester; a file that a cleaner
   phase changed after coder's last change to it, `cleaner: refactor` in a specification plan or
@@ -91,5 +102,12 @@ resolved.
   in that frozen code goes instead to `engineer: replanning`, which resets `tester: test-setup`
   and `coder: test-setup`, and also `tester: real-input-check` when the change affects the input
   checks; run the phases that it leaves pending. Then run `coder: full-validation` again.
+- Repair the blocking findings of `reviewer: implementation-review` once. When any of them is
+  about the contract itself, return them all to the coordinator as a stop. Otherwise route a
+  finding that needs a change of the implementation plan to `engineer: replanning`, and any other
+  by the file it concerns, as `<agent>: validation-fix`, with the routing of `full-validation`
+  failures above; a missing test or check goes to tester. Then run the phases that a replanning
+  left pending, and `coder: full-validation` and `reviewer: implementation-review` again. A
+  blocking finding of that second review is a stop that you return to the coordinator.
 - Never route a failure in an imported nf-core component to an agent: return it to the
   coordinator as a stop, for the user to decide how to resolve it.

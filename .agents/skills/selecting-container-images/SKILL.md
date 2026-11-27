@@ -84,13 +84,11 @@ sometimes in Bioconda, and other tools usually keep their name.
 
 - BioContainers: every Bioconda package has an image `quay.io/biocontainers/<conda-name>`. The
   Quay API lists its tags, `<version>--<build>`, with their `manifest_digest`; a repository that
-  does not exist returns HTTP 401. The Galaxy depot serves many of the same tags as Singularity
-  images for Apptainer; HTTP 200 means present, and the digest is the sha256 of the downloaded
-  file. Without a depot image, Apptainer can use
-  `docker://quay.io/biocontainers/<conda-name>:<tag>`.
+  does not exist returns HTTP 401. Record the image as
+  `docker://quay.io/biocontainers/<conda-name>:<tag>`, also for Apptainer, with that tag's
+  `manifest_digest` as its digest.
 
       curl -s 'https://quay.io/api/v1/repository/biocontainers/<conda-name>/tag/?onlyActiveTags=true&filter_tag_name=like:<version>'
-      curl -sI https://depot.galaxyproject.org/singularity/<conda-name>:<tag>
 
 A BioContainers image holds one package and its dependencies, so it fits only when that package
 covers every requirement, including the test framework and the linter.

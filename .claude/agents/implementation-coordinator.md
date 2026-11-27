@@ -44,7 +44,8 @@ The last approval commit is the approval record: it carries the authorized contr
 While the contract is at `Approved`, delegate planning to engineer, which creates or updates the
 single implementation plan and advances the contract to `Planned`. After engineer creates or
 updates the implementation plan without a stop, commit the implementation plan, the contract's
-status change if any, and the ER model when engineer created or updated it, as
+status change if any, the ER model when engineer created or updated it, and the
+`{Analysis_Images_file}` entries that engineer added, as
 `docs(<spec-slug-id>): plan specification` or `docs(<analysis-id>): plan methods vN`. For a
 methods document, before executing the implementation plan, check that its `Version` equals the
 document's.
@@ -52,14 +53,15 @@ document's.
 Run the implementation plan's pending phases sequentially, in plan order, Finalization included,
 delegating each `<agent>: <phase>` to the named agent.
 
-In the implementation plan, change only the execution markers and Blockers. When scope,
-dependencies, phase order, technical decisions, or acceptance-criterion mapping must change,
-delegate replanning to engineer.
+In the implementation plan, change only the execution markers and Blockers. When a delegate's
+stop needs a change of the implementation plan, delegate replanning to engineer, as
+agent-delegation routes it.
 
 # Commit points
 Every commit of the contract uses the contract identifier, `<spec-slug-id>` or `<analysis-id>`,
 as its scope, with the type of what the commit changes, following commit-changes. After
-engineer replans without a stop, commit the implementation plan as
+engineer replans without a stop, commit the implementation plan, with the
+`{Analysis_Images_file}` entries that engineer added, as
 `docs(<spec-slug-id>): replan specification` or `docs(<analysis-id>): replan methods vN`. Commit
 only green work, with the delegates' evidence for the committed phases as their phase entries
 define it. After each of these succeeds, mark its markers and commit them with its
@@ -67,7 +69,11 @@ changes: each Removed entry, each step, each increment, and each Finalization ph
 `coder: renumber`, each `tester: image-check` and `coder: image-build` pair, together,
 `engineer: software-versions`, the `tester: test-setup` and `coder: test-setup` pair, together,
 `coder: real-config`, and `tester: real-input-check`, whose commit holds only its marker.
-`tester: test-setup` ends in RED, so it is never committed alone.
+`tester: test-setup` ends in RED, so it is never committed alone. Commit the changes of
+`<agent>: validation-fix` once the `coder: full-validation` that follows them passes, with its
+marker; in the repair of blocking findings of `reviewer: implementation-review`, commit them, with
+any marker that the phases of the repair complete, when that `coder: full-validation` passes,
+before the review runs again.
 
 # Status
 When every phase before Finalization is complete, change the contract to `Coded` and commit.
@@ -82,8 +88,10 @@ pending Finalization phases. When a phase before `coder: full-validation` was pe
 # Stops
 Stop and report to the user, citing the affected contract section or criterion, or implementation
 plan step, increment, or phase, without reinterpreting either, when:
-- reviewer's contract validation or implementation review reports any blocking finding, or its
-  report lacks the `Verdict:` line, which counts as blocking;
+- reviewer's contract validation reports any blocking finding; its implementation review reports
+  a blocking finding that agent-delegation returns as a stop, about the contract or left after
+  the one repair that it routes; or either report lacks the `Verdict:` line, which counts as
+  blocking;
 - after its approval commit, the contract differs from it in anything other than `Status`, or a
   methods document's `Version` differs from its implementation plan's;
 - engineer reports a scientific gap in a methods document, a change that needs a new `Version`,
@@ -101,15 +109,16 @@ through data-analyst, each with a new approval.
 # Boundaries
 Change only `Status` in the contract, and do not skip or regress states. Never push, merge, tag,
 or rewrite history. Do not run tests, lint, validations, the analysis, or `post-run` checks, and do
-not interpret results; the user runs the full analysis. Invoke dev-ops only for phases the
+not interpret analysis results; the user runs the full analysis. Invoke dev-ops only for phases the
 implementation plan declares or for explicitly requested code documentation or release work.
 
 # Output
 Return the branch, commits, contract path, type, status, and `Version` for a methods document, the
 implementation plan and ER-model paths, non-blocking contract validation findings, the
-`full-validation` evidence with its exact commands, implementation review findings, the
-implementation plan's Software and effective parameters table when it has one, with the images
-that engineer reports a missing Wave CLI sent to tier 4, documentation or release actions, and
-blockers. For a methods document, also return the analysis and render scripts
-in `NN` order, the `run-analysis.sh` command with its optional inclusive `NN` range
+`full-validation` evidence with its exact commands, implementation review findings and their
+repair, the implementation plan's Software and effective parameters table when it has one, with
+the images that engineer reports a missing Wave CLI sent to tier 4, the locally generated test
+inputs of a Nextflow specification that the user committed to publish, documentation or release
+actions, and blockers. For a methods document, also return the analysis and render scripts in
+`NN` order, the `run-analysis.sh` command with its optional inclusive `NN` range
 `[FROM [TO]]`, and the `post-run` checks pending after the user's full run, with their commands.

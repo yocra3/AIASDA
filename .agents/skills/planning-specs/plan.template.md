@@ -9,7 +9,6 @@ the specification `{Specs_Folder}/<spec-slug-id>.spec.md`. `engineer` owns the c
 
 - **Specification**: `<{Specs_Folder}/<spec-slug-id>.spec.md, relative to the repository root>`
 - **Approval commit**: `<hash>` `docs(<spec-slug-id>): approve specification`
-- **Pipeline root**: `<absolute path or not-applicable>`
 
 ## Environment and reproducibility
 
@@ -18,9 +17,9 @@ the specification `{Specs_Folder}/<spec-slug-id>.spec.md`. `engineer` owns the c
 
 ## Test data and artifacts
 
-| Boundary | Role | Path or materialization command | Format and semantics | Checksum |
+| Boundary | Role | Path or materialization command | Format | Source checksum |
 | --- | --- | --- | --- | --- |
-| `<boundary>` | <input | companion | prerequisite | reference-output | intermediate | output> | `<path or command>` | `<format, cardinality, metadata associations and tolerances>` | `<checksum, pending-reference-generation, or not-applicable>` |
+| `<boundary>` | <input | companion | prerequisite> | `<path or command>` | `<format and semantics>` | `<checksum of the source file, or not-applicable>` |
 
 ## Component design
 
@@ -28,15 +27,23 @@ the specification `{Specs_Folder}/<spec-slug-id>.spec.md`. `engineer` owns the c
 | --- | --- | --- | --- |
 | `<component>` | `<reuse-local | import-nf-core | new | modify-local | local-wiring>` | `<public interface, channel shape and compatibility evidence>` | `<local path, or nf-core type/name/modules SHA, or not-applicable>` |
 
+## Reference outputs
+
+### `<component>`
+
+- **Outputs**: <each required reference output, by its role in the component's interface>
+- **Independence**: <reference method, and the constraints that keep it independent of the production component>
+- **Properties**: <format, cardinality, metadata associations and tolerances that the validations check>
+
 ## Acceptance criteria coverage
 
 | Acceptance criterion | Step | Verification |
 | --- | --- | --- |
-| `<criterion identifier>` | `<step number>` | `<test boundary and expected evidence>` |
+| `<criterion ID, such as AC1>` | `<step number>` | `<test boundary and expected evidence>` |
 
 ## Removed
 
-### Removed: <Step n: title, or criterion identifier>: `<file>`, `<file>`
+### Removed: <Step n: title, or criterion ID>: `<file>`, `<file>`
 
 - [ ] `tester: remove-tests`
 - [ ] `coder: remove-code`
@@ -82,10 +89,22 @@ and `nextflow.md` for the Nextflow-only phases.
   from.
 - It has no change markers; its history is in Git.
 
+## Test data and reference outputs
+
+- Test data and artifacts lists only the test inputs: inputs, companions, and derived test
+  prerequisites, each with its path or materialization command, its format, and the checksum of
+  its source file. Generated files have no row.
+- Reference outputs has one entry per component that has a reference implementation, and is
+  `None.` when none has. It states only the required properties of the reference outputs,
+  never their paths or checksums: the generated files, with their paths, checksums, provenance,
+  containers, and reproduction command, are recorded only in the manifest that `coder` writes in
+  `results/` of `{Nextflow_Reference_Folder}`.
+
 ## Acceptance criteria coverage
 
-- One row per acceptance criterion of the specification. Every criterion maps to exactly one
-  step, the one whose tests verify it, with its test boundary and expected evidence.
+- One row per acceptance criterion of the specification, cited by its ID, such as `AC1`. Every
+  criterion maps to exactly one step, the one whose tests verify it, with its test boundary and
+  expected evidence.
 - A step may have no criterion, such as an intermediate step or a `coder: direct-implementation`
   step.
 
@@ -102,8 +121,8 @@ and `nextflow.md` for the Nextflow-only phases.
   - Nextflow, as [Nextflow planning](references/nextflow.md) assigns them:
     `coder: import-nf-core` alone for an imported nf-core component, and
     `tester: reference-validation` and `coder: reference-generation` before the default phases,
-    in the order that Nextflow planning gives, for a new component that requires reference
-    outputs. Other Nextflow steps use the default.
+    in the order that Nextflow planning gives, for each component that Nextflow planning gives a
+    reference implementation. Other Nextflow steps use the default.
 
 ## Removed, Finalization, and Blockers
 

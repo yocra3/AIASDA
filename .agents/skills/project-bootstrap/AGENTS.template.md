@@ -89,8 +89,8 @@ configured results folder.
   subset script, synthetic data generator, input checks, and image checks)
 - **Analysis_Test_Inputs_Folder**: {Analysis_Test_Inputs_Folder} (reference subsets and synthetic
   data)
-- **Analysis_Test_Run_Folder**: {Analysis_Test_Run_Folder} (`synthetic` mode outputs)
-- **Analysis_Test_Rerun_Folder**: {Analysis_Test_Rerun_Folder} (reproducibility rerun outputs)
+- **Analysis_Test_Run_Folder**: {Analysis_Test_Run_Folder} (outputs of the test runs on
+  synthetic data)
 - **Analysis_Provenance_file**: {Analysis_Provenance_file} (one per computation script, at the
   root of `RESULTS_DIR`)
 

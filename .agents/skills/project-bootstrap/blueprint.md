@@ -50,7 +50,6 @@ pattern variables as written.
 - `{Analysis_Test_Code_Folder}`: `{Analysis_Tests_Folder}/<analysis-id>/`
 - `{Analysis_Test_Inputs_Folder}`: `{Analysis_Test_Data_Folder}/<analysis-id>/`
 - `{Analysis_Test_Run_Folder}`: `{Analysis_Tests_Folder}/<analysis-id>/results/synthetic/`
-- `{Analysis_Test_Rerun_Folder}`: `{Analysis_Tests_Folder}/<analysis-id>/results/rerun/`
 - `{Analysis_Provenance_file}`: `<RESULTS_DIR>/<NN>-<slug>.provenance.tsv`
 
 Container execution rules, with no defaults:
@@ -92,7 +91,9 @@ Git.
 One line per language of the Tech Stack, with its toolchain and recommended packages:
 
 - `{Language}`: the language, such as R, Python, Bash, or Nextflow, followed by its version when
-  the project requires one, such as `R 4.4`.
+  the project requires one, such as `R 4.4`. The Nextflow line always carries the Nextflow
+  version, such as `Nextflow 25.04`: the one that the pipeline requires, confirmed with the
+  user.
 - `{Test_Framework}` and `{Linter}`: the toolchain the repository already uses, otherwise the
   default of the language: R testthat, and lintr with styler; Python pytest and ruff; Bash bats
   and shellcheck; Nextflow nf-test, and `nextflow lint` with the nf-core tools lint of the

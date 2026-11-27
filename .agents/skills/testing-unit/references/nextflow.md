@@ -9,8 +9,11 @@ Run every nf-test with `nf-test test <test-path> --ci` and the repository option
 
 ## Reference validations
 
-Validations of reference outputs use the input, prerequisite, output and validation contracts
-resolved by the plan.
+Validations of reference outputs check the properties that the implementation plan's Reference
+outputs entry of the component states, on the inputs of its Test data and artifacts. Write them
+as versioned scripts in `scripts/` of `{Nextflow_Reference_Folder}`, which read the generated
+files in its `results/`: Bash with `set -euo pipefail`, or Python for structured parsing, each
+with explicit arguments and a non-zero exit status on a failed validation.
 
 Validate declared filenames, provenance where relevant, formats, cardinality, metadata associations, semantic properties, tolerances, failure behavior and reproducibility. A successful command or nonempty file is insufficient when content is specified.
 
@@ -33,9 +36,10 @@ It does not materialize or read reference outputs or oracle artifacts, or execut
 reference-generation, oracle-validation or projection helper scripts. Persist expected results
 only through the normal `.nf.test.snap` file and explicit assertions in the `.nf.test`.
 
-For module nf-tests, follow [module testing guidelines](./nf-core/testing_modules.md).
-
-For subworkflow nf-tests, follow [subworkflow testing guidelines](./nf-core/testing_subworkflows.md).
+For the nf-tests of the project's own nf-core-style modules and subworkflows, never of imported
+nf-core components, also follow the nf-core
+[module testing guidelines](nf-core/testing-modules.md) or
+[subworkflow testing guidelines](nf-core/testing-subworkflows.md).
 
 ## References
 

@@ -1,8 +1,9 @@
 # Analysis documentation guidelines
 
-These guidelines apply to the scripts, shared functions, and report sources of the
-implementation plan of an analysis methods document. Where they are stricter than a language
-profile, they take precedence. Documenting analysis code changes comments only.
+These guidelines apply to the analysis code of the implementation plan of an analysis methods
+document: its computation and render scripts, shared functions, report sources, and
+`run-analysis.sh`; never to the test support code or the tests. Documenting analysis code changes
+comments only.
 
 ## Rules
 

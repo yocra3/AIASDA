@@ -134,8 +134,10 @@ input paths visible in it, as the execution rules require.
 
 In the `increment` and `synthetic` modes, it sets `ANALYSIS_CONFIG` to the test configuration
 and `ANALYSIS_OUTPUT_ROOT` to `{Analysis_Test_Run_Folder}`. It runs each script and render
-script in its increment's image, recording each exit status and stopping at the first failure,
-then each increment's checks in that increment's image with its framework. The checks read the
+script in its increment's image, stopping at the first failure, and records its exit status in
+`exit-status.tsv` in `{Analysis_Test_Run_Folder}`, a TSV with the header `script` and
+`exit_code` and one row per script, replacing the row of a script that it runs again. Then it
+runs each increment's checks in that increment's image with its framework. The checks read the
 folders defined by the test configuration. Nothing is written to the versioned folders or to
 tracked files.
 
