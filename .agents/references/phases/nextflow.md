@@ -23,8 +23,7 @@ assigns them, and the Nextflow rules of some other phases. The rules for every p
   1. Verify that the resolved reference inputs are usable.
   2. Write executable validations of the reference outputs from the properties that the
      implementation plan's Reference outputs entry of the component states, with the inputs of
-     its Test data and artifacts. For a modified component, write them from scratch for its
-     changed behavior, without reusing its earlier validations.
+     its Test data and artifacts.
   3. Run them and confirm RED. Do not generate the reference outputs, create production nf-tests,
      or create snapshots.
   4. Lint the changed test files with the linting skill and fix findings in them.
@@ -42,8 +41,7 @@ assigns them, and the Nextflow rules of some other phases. The rules for every p
   1. Run tester's validations from the brief and confirm the expected RED.
   2. Write the generation scripts and produce every concrete input, companion file, test
      prerequisite, and reference output that the implementation plan requires, independently of
-     the production component. For a modified component, write them from scratch and
-     regenerate every output, without reusing its earlier scripts or outputs.
+     the production component.
   3. Run the validations until GREEN. Every command that exercises the reference behavior uses
      the same image, `apptainer exec --cleanenv` invocation, and bind mounts as the RED run; the
      harness may run on the host.
@@ -66,8 +64,7 @@ has such a step.
   are not.
 - Write or extend the production nf-tests, with every expectation and snapshot derived from the
   verified reference outputs before the production implementation. Defer no snapshot until after
-  GREEN. For a modified component, replace its existing snapshots with ones derived from the new
-  verified reference outputs.
+  GREEN.
 - Missing snapshots, invalid fixtures, and unavailable dependencies are not valid RED.
 - Also return the snapshots written.
 

@@ -84,17 +84,18 @@ lists. testing-unit runs every nf-test with `--ci`, never `--update-snapshot`; o
 reference outputs has snapshots, derived from them, and the nf-tests of other steps use explicit
 assertions.
 
-Nextflow planning depends on each specification, not on the project. A specification that
-changes no Nextflow code is planned like any other. In one that changes Nextflow code, a
-reference implementation is the default: every new or modified local component that produces or
-modifies files gets one, a modified component from scratch, as a new one; only a change that
-produces or modifies no file, such as wiring, channels, configuration, or parameters that leave
-every output unchanged, gets the default phases, with explicit assertions. Only a specification
-that needs new processing gets a search of local and nf-core components for that processing,
-with nfcore-component-reuse. Test inputs come from the repository or from public sources,
+Nextflow planning depends on each specification, not on the project. A specification that changes no
+Nextflow code is planned like any other. In one that changes Nextflow code, a reference
+implementation is the default for every new local component that produces files, as its own step; an
+internal change to an existing component, or a change of wiring, channels, configuration, or
+parameters, gets the default phases, with explicit assertions. Only a specification that needs new
+processing gets a search of local and nf-core components for that processing, with
+nfcore-component-reuse. Test inputs come from the repository or from public sources,
 nf-core/test-datasets first; only when none provides one may it be generated locally, with the
-user's commitment to publish it, which the plan and the coordinator's report record. Test-data
-files are never committed to the pipeline repository.
+user's commitment to publish it, which the coordinator's report records. The plan records the source
+of every test input: its public URL or DOI, its path in the repository, the row it is derived from,
+or that it is generated locally with that commitment. Test-data files are never committed to the
+pipeline repository.
 
 | Section | Phases | Purpose |
 | --- | --- | --- |
@@ -102,7 +103,7 @@ files are never committed to the pipeline repository.
 | Steps | `tester: test`, `coder: implementation`, `cleaner: refactor` | Default: RED, GREEN, and REFACTOR of one step. |
 | Steps | `coder: direct-implementation` | A step that no test can observe, such as configuration or scaffolding; the plan says why. |
 | Steps, Nextflow | `coder: import-nf-core` | Import an existing nf-core module or subworkflow with nf-core tools, from the repository root, instead of rewriting it, at the plan's pinned SHA. Imported components are never linted or edited: an error traced to one stops the workflow, and the user decides how to resolve it. |
-| Steps, Nextflow | `tester: reference-validation`, `coder: reference-generation` | Before the default phases of a new or modified component that produces or modifies files: validations of independently generated reference outputs, in RED, then the reference outputs until GREEN. |
+| Steps, Nextflow | `tester: reference-validation`, `coder: reference-generation` | Before the default phases of a new component that produces files, in its own step: validations of independently generated reference outputs, in RED, then the reference outputs until GREEN. |
 | Finalization | `coder: full-validation`, `reviewer: implementation-review` | Run the complete suite and lint every changed file except imported nf-core components, without fixing; then review read-only against the specification and the plan. |
 
 Delegations that are not plan markers:
@@ -112,7 +113,8 @@ Delegations that are not plan markers:
   implementation evidence shows that the plan must change;
 - `<agent>: validation-fix`, when the `full-validation` report shows a failure, to the agent
   responsible for the failing file, which checks only what it changed. Then
-  `coder: full-validation` runs again.
+  `coder: full-validation` runs again. After two rounds of fixes, a `full-validation` that still
+  fails stops for the user.
 - One repair of the blocking findings of `reviewer: implementation-review`: each finding goes as
   `<agent>: validation-fix` to the agent responsible for its file, or to `engineer: replanning`
   when it needs a plan change; then `coder: full-validation` and the review run again. A finding

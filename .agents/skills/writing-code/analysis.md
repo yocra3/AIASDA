@@ -136,10 +136,14 @@ In the `increment` and `synthetic` modes, it sets `ANALYSIS_CONFIG` to the test 
 and `ANALYSIS_OUTPUT_ROOT` to `{Analysis_Test_Run_Folder}`. It runs each script and render
 script in its increment's image, stopping at the first failure, and records its exit status in
 `exit-status.tsv` in `{Analysis_Test_Run_Folder}`, a TSV with the header `script` and
-`exit_code` and one row per script, replacing the row of a script that it runs again. Then it
-runs each increment's checks in that increment's image with its framework. The checks read the
-folders defined by the test configuration. Nothing is written to the versioned folders or to
-tracked files.
+`exit_code` and one row per script, replacing the row of a script that it runs again. Just
+before and just after each render script, it writes the listing of every file in `RESULTS_DIR`
+and `FIGURES_DIR` of the test configuration, a TSV with the header `path` and `sha256` and one
+row per file, sorted by path, to `render-<NN>-before.tsv` and `render-<NN>-after.tsv` in
+`{Analysis_Test_Run_Folder}`, with the report increment's `NN`, replacing them on a rerun. It
+only records these files; the report checks compare them. Then it runs each increment's checks
+in that increment's image with its framework. The checks read the folders defined by the test
+configuration. Nothing is written to the versioned folders or to tracked files.
 
 - `increment <NN>`: run only the scripts and render scripts of increment `NN`, then its checks,
   reusing the earlier increments' outputs already in `{Analysis_Test_Run_Folder}`, which it does

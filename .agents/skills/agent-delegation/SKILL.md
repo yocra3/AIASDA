@@ -85,8 +85,8 @@ resolved.
   that evidence; then run the phases that the replanning leaves pending. It needs one when the
   scope, dependencies, phase order, technical decisions, or acceptance-criterion mapping of the
   implementation plan must change; when the frozen test support code of an analysis must change
-  or fails functionally; when a script of an analysis fails because its image lacks a package,
-  with the script's error as evidence; or when the image file of an image built from a recipe,
+  or fails functionally; when the image of an analysis lacks a package, with the script's error
+  or coder's report as evidence; or when the image file of an image built from a recipe,
   as for tier 4, is lost, which the replanning replaces with a new image. Two image stops are not
   one, and go to the coordinator: an unavailable image pulled from a registry by its digest, of
   tiers 1 to 3, is an environment stop, which the user resolves by pulling it again by that
@@ -101,7 +101,9 @@ resolved.
   including a lint finding in the frozen test support code of an analysis. A functional failure
   in that frozen code goes instead to `engineer: replanning`, which resets `tester: test-setup`
   and `coder: test-setup`, and also `tester: real-input-check` when the change affects the input
-  checks; run the phases that it leaves pending. Then run `coder: full-validation` again.
+  checks; run the phases that it leaves pending. Then run `coder: full-validation` again. Run at
+  most two rounds of `<agent>: validation-fix`; when `coder: full-validation` still fails after
+  the second, return its failures to the coordinator as a stop.
 - Repair the blocking findings of `reviewer: implementation-review` once. When any of them is
   about the contract itself, return them all to the coordinator as a stop. Otherwise route a
   finding that needs a change of the implementation plan to `engineer: replanning`, and any other

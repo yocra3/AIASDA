@@ -82,8 +82,9 @@ its `post-run` mode; in these rules, `synthetic` mode and `post-run` mode mean t
 - In `synthetic` mode, checks read the folders defined by the test configuration. In `post-run`
   mode, they load the real configuration and read the version folders written by the user's full
   run, read-only.
-- Skip mode-specific checks with an explicit reason: exit status checks run in `synthetic` mode
-  only, and checks of `post-run` increments run in `post-run` mode only.
+- Skip mode-specific checks with an explicit reason: exit status checks and the render-listing
+  comparison of reports run in `synthetic` mode only, and checks of `post-run` increments run in
+  `post-run` mode only.
 
 ## Provenance
 
@@ -96,10 +97,12 @@ its script completed.
 
 ## Reports
 
-- Render each report through its render script in `synthetic` mode. Check its exit status in
-  `exit-status.tsv`, that the rendered file exists in the configured reports folder, and that its
-  headings contain the headings of the increment's entry in the implementation plan's Reports, in
-  order.
-- Check that rendering creates or modifies no file in the results or figures folders, by comparing
-  their file listings and checksums before and after rendering.
+- In `synthetic` mode, check the render script's exit status in `exit-status.tsv`, that the
+  rendered file exists in the configured reports folder, and that its headings contain the
+  headings of the increment's entry in the implementation plan's Reports, in order. Never render
+  the report in a check; `run-tests.sh` renders it.
+- In `synthetic` mode, check that rendering created or modified no file in the results or
+  figures folders: compare `render-<NN>-before.tsv` with `render-<NN>-after.tsv`, the listings
+  with paths and checksums that `run-tests.sh` writes in `{Analysis_Test_Run_Folder}` around the
+  render script, and fail when a file was added or its checksum changed.
 - Do not assert values shown in tables or figures, or computed by the report.

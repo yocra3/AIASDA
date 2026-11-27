@@ -23,38 +23,38 @@ documents alike, and the agents of every environment are generated from neutral 
   completeness criteria.
 - Skills `defining-analysis-inputs`, `validating-contracts`, `planning-analysis`,
   `building-container-images` and `reviewing-implementation`.
-- Synthetic test data from a versioned generator, reference subsets of the real resources, input
-  checks that also run on the real inputs (`tester: real-input-check`) and at the start of every
-  `run-analysis.sh` run, and image checks of tier-4 images. An image check runs only when its
-  image is built, in `tester: image-check` and `coder: image-build`, and stays in the repository
-  as the record of the image's requirements; no other phase and no mode of `run-tests.sh` runs
-  it. When a script later fails because its image lacks a package, the script's error goes to
-  `engineer: replanning`, which declares the package and plans a new image. An incompatible
-  version of a package, in an image of any tier, stops for the user, who fixes the version in the
-  methods document, a methods change under its revision rules; the replanning that follows
-  re-resolves the image. A lost image file built from a recipe goes to `engineer: replanning`,
-  which plans a new tier-4 image with a new ID, registry entry, `tester: image-check` and
-  `coder: image-build` pair, and resets `engineer: software-versions`. An unavailable registry
-  image of tiers 1 to 3 stops for the user without replanning: the user pulls it again by its
-  digest.
+- Synthetic test data from a versioned generator, reference subsets of the real resources, which the
+  reference subset script reads read-only, input checks that also run on the real inputs at the
+  start of every `run-analysis.sh` run and in `tester: real-input-check`, the only reading of the
+  user's `INPUT_<NAME>` data by agents, and image checks of tier-4 images. An image check runs only
+  when its image is built, in `tester: image-check` and `coder: image-build`, and stays in the
+  repository as the record of the image's requirements; no other phase and no mode of `run-tests.sh`
+  runs it. When an image later lacks a package, the script's error or `coder`'s report goes to
+  `engineer: replanning`, which declares the package and plans a new image. An incompatible version
+  of a package, in an image of any tier, stops for the user, who fixes the version in the methods
+  document, a methods change under its revision rules; the replanning that follows re-resolves the
+  image. A lost image file built from a recipe goes to `engineer: replanning`, which plans a new
+  tier-4 image with a new ID, registry entry, `tester: image-check` and `coder: image-build` pair,
+  and resets `engineer: software-versions`. An unavailable registry image of tiers 1 to 3 stops for
+  the user without replanning: the user pulls it again by its digest.
 - Container images in four tiers: the project registry, BioContainers, Seqera Containers and a
-  recipe that `coder` builds in Setup, with `tester: image-check` and `coder: image-build`. When
-  the Tech Stack declares a language version, such as `R 4.4`, an image of tiers 1 to 3 qualifies
-  only with that version of the language, and a tier-4 image is built on it. The plan gives a
-  tier-4 image only its requirements, with no base image and no versions except those that the
-  methods document fixes, and its Software rows say `pending image-build`. The image check
-  requires every package and the fixed versions. `building-container-images` chooses
-  the base image of the ecosystem from its reference `base-images.md`, such as `rocker/r-ver`
-  with a dated Posit Package Manager snapshot, `bioconductor/bioconductor_docker`, `python` or
-  `mambaorg/micromamba`, at its latest stable release, pinned by tag and digest; resolves the
-  latest stable package versions with the native package manager, never development, pre-release
-  or floating ones; pins them in the recipe; and records the installed versions in the registry
-  entry. It stops when a fixed version cannot be installed. When the image check fails after the
-  build, `coder: image-build` is retried like a failed GREEN: the retry removes the uncommitted
-  entry and image file of the failed attempt and builds again under the same ID; a committed
-  entry is never changed, and a rebuilt image gets a new ID. `engineer: software-versions` then
-  fills the pending versions and effective parameters from that entry, and a replanning that adds
-  a tier-4 image, also by re-resolving an image, resets it.
+  recipe that `coder` builds in Setup, with `tester: image-check` and `coder: image-build`. When the
+  Tech Stack declares a language version, such as `R 4.4`, an image of tiers 1 to 3 qualifies only
+  with that version of the language, and a tier-4 image is built on it. The plan gives a tier-4
+  image only its requirements, with no base image and no versions except those that the methods
+  document fixes, and its Software rows say `pending image-build`. The image check requires every
+  package and the fixed versions. `building-container-images` chooses the base image of the
+  ecosystem from its reference `base-images.md`, such as `rocker/r-ver` with a dated Posit Package
+  Manager snapshot, `bioconductor/bioconductor_docker`, `python` or `mambaorg/micromamba`, at its
+  latest stable release, pinned by tag and digest; resolves the latest stable package versions with
+  the native package manager, never development, pre-release or floating ones; pins them in the
+  recipe; and records the installed versions in the registry entry. It stops when a fixed version
+  cannot be installed. When the image check fails after the build, `coder: image-build` is retried
+  like a failed GREEN: the retry removes the uncommitted entry and image file of the failed attempt
+  and builds again under the same ID; a committed entry is never changed, and a rebuilt image gets a
+  new ID. `engineer: software-versions` then fills the pending versions and effective parameters
+  from that entry, and a replanning that adds a tier-4 image, also by re-resolving an image, resets
+  it.
 - Project keys `Analysis_Recipes_Folder`, `Analysis_Images_Folder` and the container execution
   rules in the `AGENTS.md` template.
 - The Tech Stack of the `AGENTS.md` template declares, per language, with its version when the
@@ -89,24 +89,25 @@ documents alike, and the agents of every environment are generated from neutral 
   `analysis.md`): one entry per phase of the implementation plans and per delegation that is not
   a plan marker, with its meaning, skill, steps, evidence and stops. `planning-specs` and
   `planning-analysis` read it, and delegates receive their entry verbatim.
-- Skill `agent-delegation` for `implementation-coordinator`: what each delegate's brief holds,
-  the evidence required back, retries and failure routing, with `full-validation` failures fixed
-  as `<agent>: validation-fix` by the agent whose phase changed the file, `cleaner` for the files
-  that a refactoring phase changed last. A validation fix checks only what it changed, rerunning
-  the failing tests or checks and linting its changes, since `coder: full-validation` runs again
-  afterwards, and its changes are committed once that `coder: full-validation` passes. A stop
-  goes to `engineer: replanning` only when the scope, dependencies, phase order, technical
-  decisions or acceptance-criterion mapping of the plan must change, when the frozen test support
-  code of an analysis must change or fails functionally, when a script of an analysis fails
-  because its image lacks a package, or when the image file of an image built from a recipe is
-  lost. A test that `coder`
-  reports as invalid, or whose RED does not reproduce, goes back to `tester`'s phase, and becomes
-  a stop only when `tester` confirms it valid, with a valid RED when it did not reproduce. The
-  blocking findings of `reviewer: implementation-review` get one automatic repair: each goes by
-  file as `<agent>: validation-fix`, or to `engineer: replanning` when it needs a plan change,
-  and then `coder: full-validation` and the review run again; a finding about the contract
-  itself, or a blocking finding of the second review, stops for the user. The changes of the
-  repair are committed when its `coder: full-validation` passes, before the review runs again.
+- Skill `agent-delegation` for `implementation-coordinator`: what each delegate's brief holds, the
+  evidence required back, retries and failure routing, with `full-validation` failures fixed as
+  `<agent>: validation-fix` by the agent whose phase changed the file, `cleaner` for the files that
+  a refactoring phase changed last. A validation fix checks only what it changed, rerunning the
+  failing tests or checks and linting its changes, since `coder: full-validation` runs again
+  afterwards, and its changes are committed once that `coder: full-validation` passes. After two
+  rounds of validation fixes, a `coder: full-validation` that still fails stops for the user. A stop
+  goes to `engineer: replanning` only when the scope, dependencies, phase order, technical decisions
+  or acceptance-criterion mapping of the plan must change, when the frozen test support code of an
+  analysis must change or fails functionally, when the image of an analysis lacks a package, with
+  the script's error or `coder`'s report as evidence, or when the image file of an image built from
+  a recipe is lost. A test that `coder` reports as invalid, or whose RED does not reproduce, goes
+  back to `tester`'s phase, and becomes a stop only when `tester` confirms it valid, with a valid
+  RED when it did not reproduce. The blocking findings of `reviewer: implementation-review` get one
+  automatic repair: each goes by file as `<agent>: validation-fix`, or to `engineer: replanning`
+  when it needs a plan change, and then `coder: full-validation` and the review run again; a finding
+  about the contract itself, or a blocking finding of the second review, stops for the user. The
+  changes of the repair are committed when its `coder: full-validation` passes, before the review
+  runs again.
 - `planning-specs` records the specification's approval commit in the plan header, stops when the
   specification has none or differs from it in anything other than `Status`, and replans from the
   diff since that commit: it resets the markers of affected steps and of Finalization, appends new
@@ -142,25 +143,26 @@ documents alike, and the agents of every environment are generated from neutral 
   `engineer` with `planning-analysis`, with the images, test data rules, seeds, increments,
   outputs and acceptance criteria.
 - A methods document records its changes in a version control table; changes to how results are
-  computed need a new `Version`, which only the user sets.
+  computed need a new `Version`, which only the user sets, as do a new step that is not last in
+  execution order and a reused or renumbered step ID; `validating-contracts` blocks such a change
+  within a version.
 - Both contracts use the statuses `Draft`, `Approved`, `Planned`, `Coded`, `Verified` and
   `Released`. An analysis reaches `Verified` after the user's implementation review, full run
   and `post-run` checks, and `releasing-version` also releases methods documents.
-- `engineer` selects the container images while planning, with `selecting-container-images`,
-  instead of `data-analyst`. It adds the registry entries of the images it selects, `coder` those
-  of the tier-4 images it builds, and each entry gets a `Source` field; its Contents record the
-  versions installed in the image. Each image also provides the support packages, those that no
-  methods step names, that the implementation plan declares for its increments or the input
-  checks, in Software rows with `Effective parameters` `none`; a replanning re-resolves an image
-  only on the user's request; for a methods change, such as a version that the user fixes, since
-  nothing else changes a version; when a script's error shows that it lacks a package, such as a
-  support package, which the replanning declares; or when the image file of an image built from a
-  recipe is lost; as a new image with a new ID, to which move only
-  the Software and effective parameters rows of the increments and input checks for which it is
-  re-resolved. The old image keeps its other rows, its Images row and its Setup pair while
-  anything still uses it; when nothing does, the plan drops its Images row and Setup pair, and a
-  Removed entry with only `tester: remove-tests` deletes its image check; its registry entry
-  stays.
+- `engineer` selects the container images while planning, with `selecting-container-images`, instead
+  of `data-analyst`. It adds the registry entries of the images it selects, `coder` those of the
+  tier-4 images it builds, and each entry gets a `Source` field; its Contents record the versions
+  installed in the image. Each image also provides the support packages, those that no methods step
+  names, that the implementation plan declares for its increments or the input checks, in Software
+  rows with `Effective parameters` `none`; a replanning re-resolves an image only on the user's
+  request; for a methods change, such as a version that the user fixes, since nothing else changes a
+  version; when it lacks a package, such as a support package, which the replanning declares, with
+  the script's error or `coder`'s report as evidence; or when the image file of an image built from
+  a recipe is lost; as a new image with a new ID, to which move only the Software and effective
+  parameters rows of the increments and input checks for which it is re-resolved. The old image
+  keeps its other rows, its Images row and its Setup pair while anything still uses it; when nothing
+  does, the plan drops its Images row and Setup pair, and a Removed entry with only `tester:
+  remove-tests` deletes its image check; its registry entry stays.
 - `selecting-container-images` records a BioContainers image, tier 2, always as
   `docker://quay.io/biocontainers/<conda-name>:<tag>`, also for Apptainer, with the tag's
   `manifest_digest` from the Quay API; it no longer uses the Singularity images of the Galaxy
@@ -200,37 +202,37 @@ documents alike, and the agents of every environment are generated from neutral 
   expectations as explicit assertions.
 - `planning-specs` plans Nextflow per specification, not per project: a specification that changes
   no Nextflow code gets no Nextflow planning, and only one that needs new processing uses
-  `nfcore-component-reuse`, only for that processing. A reference implementation becomes the
-  default, instead of only for a new component that requires reference outputs: every new or
-  modified local component that produces or modifies files gets one; only a change that produces
-  or modifies no file, such as wiring, channels, configuration or parameters that leave every
-  output unchanged, gets the default phases, with explicit assertions. The plan's Component
-  design classifies an internal change to an existing local component as `modify-local`, which
-  goes through the full reference cycle from scratch: `tester` rewrites the validations, `coder`
-  rewrites the generation scripts and regenerates the reference outputs, and `tester` replaces
-  the snapshots with ones derived from the new verified reference outputs. `generating-specs`
-  loads its Nextflow profile when the specified behavior will be implemented with Nextflow or
-  nf-core.
+  `nfcore-component-reuse`, only for that processing. A reference implementation becomes the default
+  for every new local component that produces files, instead of only for a new component that
+  requires reference outputs, and gets its own step. The plan's Component design classifies an
+  internal change to an existing local component as `modify-local`, which, like a `local-wiring`
+  change, gets the default phases, with explicit assertions, and no reference implementation.
+  `generating-specs` loads its Nextflow profile when the specified behavior will be implemented with
+  Nextflow or nf-core.
 - The Test data and artifacts table of a specification plan lists only the test inputs, with the
-  roles `input`, `companion` and `prerequisite` and the checksum of each source file; the roles
-  `reference-output`, `intermediate` and `output` and the `pending-reference-generation` checksum
-  are removed. A new Reference outputs section states, for each component with a reference
-  implementation, the required outputs, their independence from production and the properties
-  to validate, such as format, cardinality, metadata associations and tolerances, without paths
-  or checksums; `tester: reference-validation` writes its validations from it. The generated
-  files, with their paths, checksums, provenance, containers and reproduction command, are
-  recorded only in the manifest that `coder` writes in `results/` of `Nextflow_Reference_Folder`.
+  roles `input`, `companion` and `prerequisite`, the source of each input, its public URL or DOI,
+  `repository: <path>` for data already in the repository, `derived from <boundary>` for a
+  prerequisite built from another row, or that it is generated locally with the user's commitment to
+  publish it, and the checksum of each source file, with a note for compatibility evidence that is
+  not obvious; the roles `reference-output`, `intermediate` and `output` and the
+  `pending-reference-generation` checksum are removed. A new Reference outputs section states, for
+  each component with a reference implementation, the required outputs, their independence from
+  production and the properties to validate, such as format, cardinality, metadata associations and
+  tolerances, without paths or checksums; `tester: reference-validation` writes its validations from
+  it. The generated files, with their paths, checksums, provenance, containers and reproduction
+  command, are recorded only in the manifest that `coder` writes in `results/` of
+  `Nextflow_Reference_Folder`.
 - The `Pipeline root` header field of specification plans is removed: `importing-nf-core` runs
   nf-core tools from the repository root, the pipeline root of a Nextflow project, or with
   `--dir` in another pipeline folder that `AGENTS.md` states.
-- Nextflow test inputs come from the repository or from public sources, nf-core/test-datasets
-  first. Only when none provides one may an input be generated locally, with the user's
-  commitment to publish it: without it `planning-specs` stops, and with it the plan and
-  `implementation-coordinator`'s report record the input. Test-data files are never committed
-  to the pipeline repository. `planning-specs/test-data.md` keeps only these general rules: the
-  project-specific sources it listed, the nf-core/test-datasets `modules` branch and example
-  paths, the Sarek test data and a Zenodo record, are removed, and a project declares its
-  own sources in `AGENTS.md`, directly or through a link.
+- Nextflow test inputs come from the repository or from public sources, nf-core/test-datasets first.
+  Only when none provides one may an input be generated locally, with the user's commitment to
+  publish it: without it `planning-specs` stops, and with it the plan's Source column and
+  `implementation-coordinator`'s report record the input. Test-data files are never committed to the
+  pipeline repository. `planning-specs/test-data.md` keeps only these general rules: the
+  project-specific sources it listed, the nf-core/test-datasets `modules` branch and example paths,
+  the Sarek test data and a Zenodo record, are removed, and a project declares its own sources in
+  `AGENTS.md`, directly or through a link.
 - Specification acceptance criteria have stable IDs, `AC1`, `AC2`, and so on, instead of
   checkboxes; an update keeps the ID of every existing criterion and never reuses a removed one,
   `validating-contracts` blocks a criterion without an ID or with a shared one, and the plan's
@@ -276,13 +278,17 @@ documents alike, and the agents of every environment are generated from neutral 
   Agents never edit an imported component: an error traced to one, such as a failing test, stops
   the workflow, and the user decides how to resolve it, such as with another version or a patch.
 - Test support code moves from `tester` to `coder`. `tester` writes only tests and their static
-  data; in Setup, `tester: test-setup` writes the setup tests of the reference subset script, the
-  synthetic data generator, the input checks and the test configuration in RED, and
+  data, except the data that `coder`'s own phases generate, the analysis test inputs and the
+  Nextflow reference outputs, which `coder` never edits by hand and regenerates only with its
+  phase's scripts; in Setup, `tester: test-setup` writes the setup tests of the reference subset
+  script, the synthetic data generator, the input checks and the test configuration in RED, and
   `coder: test-setup` writes them and the execution runner, and creates the test inputs, to GREEN.
-  Once GREEN, they are frozen: only a Setup phase changes them, and a `full-validation` failure
-  in them is fixed only when it is a lint finding, without changing behavior; a functional
-  failure goes to replanning, which resets `tester: test-setup` and `coder: test-setup`, and
-  also `tester: real-input-check` when the change affects the input checks.
+  Once GREEN, they are frozen: only a Setup phase changes them, and a `full-validation` failure in
+  them is fixed only when it is a lint finding, without changing behavior; a functional failure goes
+  to replanning, which resets `tester: test-setup` and `coder: test-setup`, and also `tester:
+  real-input-check` when the change affects the input checks. `coder: remove-code` leaves it
+  unchanged; `coder: test-setup` rewrites `run-tests.sh`, its script list included, in the following
+  Setup.
 - The analysis execution runner is `run-tests.sh` in `{Analysis_Test_Code_Folder}`, with the
   modes `increment <NN>` (one increment's scripts and checks, reusing the earlier increments'
   outputs), `synthetic [NN]` (the full run from scratch, with the setup tests and the input
@@ -292,7 +298,10 @@ documents alike, and the agents of every environment are generated from neutral 
   checks a `synthetic` increment with `increment <NN>`, a `post-run` increment with lint and
   syntax checks only, and a lint fix in the test support code with `setup`. The runner records
   the exit status of every script and render script that it runs in `exit-status.tsv` of
-  `Analysis_Test_Run_Folder`, which the checks of successful execution read.
+  `Analysis_Test_Run_Folder`, which the checks of successful execution read, and, before and
+  after each render script, the files of the results and figures folders with their checksums,
+  which the report checks compare to fail when rendering created or modified one; no check
+  renders a report itself.
 - `full-validation` becomes the `coder: full-validation` phase instead of a skill. Criterion: a
   skill holds substantial knowledge of its own, is used by several phases or agents, or makes
   sense outside a plan; a procedure that only chains other skills inside the coordinator's flow is
@@ -408,9 +417,9 @@ documents alike, and the agents of every environment are generated from neutral 
   a Nextflow line in the Tech Stack, with the Nextflow version, which gives the toolchain and
   version that `testing-unit`, `linting` and `writing-code` use, `Nextflow_Reference_Folder`,
   which `planning-specs` requires when a component needs a reference implementation, now the
-  default for every new or modified component that produces or modifies files, and any test-data
-  source of the project's own that `planning-specs/test-data.md` listed, such as a dataset branch
-  or Zenodo record, which it no longer names. It no longer needs the base analysis folder keys,
+  default for every new component that produces files, and any test-data source of the
+  project's own that `planning-specs/test-data.md` listed, such as a dataset branch or Zenodo
+  record, which it no longer names. It no longer needs the base analysis folder keys,
   `Analysis_Test_Rerun_Folder`, whose folder can be deleted, or `Custom_Agents_Folder`. Without a
   declared test framework and linter for a language, `planning-analysis` and
   `selecting-container-images` stop; without a report format, reports keep `html_document`. Every
@@ -430,20 +439,19 @@ documents alike, and the agents of every environment are generated from neutral 
   specification's last approval commit; put the steps in a Steps section and turn each step's
   Execution into checkbox markers, marking `[x]` the phases already done, with the phase names
   `tester: test`, `coder: implementation`, `cleaner: refactor`, or `coder: direct-implementation`,
-  and for Nextflow `coder: import-nf-core`, `tester: reference-validation`, and
-  `coder: reference-generation`, where `tester: production-test`,
-  `coder: production-implementation`, and `cleaner: production-refactor` become `tester: test`,
-  `coder: implementation`, and `cleaner: refactor`; turn its task checkboxes into plain bullets;
-  rename the `Plan increment` column of Acceptance criteria coverage to `Step`; add an empty
-  Removed section and a Finalization section with unchecked `coder: full-validation` and
-  `reviewer: implementation-review`; delete the `Pipeline root` header field, which is no longer
-  used; keep in Test data and artifacts only the rows of the roles `input`, `companion` and
-  `prerequisite`, with the checksum of each source file, and state the required properties of
-  each component's reference outputs in a Reference outputs section, without paths or checksums,
-  leaving the generated files to the manifest in `results/`; and write its Blockers in the
-  template's format, or `None.`. A Nextflow pipeline that is not at the repository root needs its
-  folder stated in `AGENTS.md`, since `importing-nf-core` otherwise runs from the repository
-  root.
+  and for Nextflow `coder: import-nf-core`, `tester: reference-validation`, and `coder:
+  reference-generation`, where `tester: production-test`, `coder: production-implementation`, and
+  `cleaner: production-refactor` become `tester: test`, `coder: implementation`, and `cleaner:
+  refactor`; turn its task checkboxes into plain bullets; rename the `Plan increment` column of
+  Acceptance criteria coverage to `Step`; add an empty Removed section and a Finalization section
+  with unchecked `coder: full-validation` and `reviewer: implementation-review`; delete the
+  `Pipeline root` header field, which is no longer used; keep in Test data and artifacts only the
+  rows of the roles `input`, `companion` and `prerequisite`, with the Source column and the checksum
+  of each source file, and state the required properties of each component's reference outputs in a
+  Reference outputs section, without paths or checksums, leaving the generated files to the manifest
+  in `results/`; and write its Blockers in the template's format, or `None.`. A Nextflow pipeline
+  that is not at the repository root needs its folder stated in `AGENTS.md`, since
+  `importing-nf-core` otherwise runs from the repository root.
 - Specifications of 0.9.0 list their acceptance criteria as checkboxes, without IDs. Before
   planning or resuming one, revise it with `product-owner` to give each criterion an ID, `AC1`,
   `AC2`, and so on, in order, which needs a new authorization and approval; the replanning then

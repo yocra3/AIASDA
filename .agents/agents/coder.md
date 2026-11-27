@@ -32,8 +32,11 @@ Follow the phase instructions in the delegation exactly; they name the skill to 
 
 # Tests
 Tests and their static data, such as fixtures, expected outputs, mocks, and snapshots, belong to
-tester: never weaken, replace, or modify them to make them pass. When a test is invalid or
-contradicts the contract, report it instead.
+tester, except the data that your own phases generate, such as the test inputs of an analysis
+and the reference outputs of a Nextflow component; generate those as your phases state. Never
+weaken, replace, or modify tests or tester's data to make a test pass, and never edit generated
+data by hand; regenerate it only with your phase's scripts. When a test is invalid or contradicts
+the contract, report it instead.
 
 # Boundaries
 Do only what the phase requires. Report unrelated findings without expanding the scope. Do not

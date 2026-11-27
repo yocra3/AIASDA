@@ -17,9 +17,11 @@ the specification `{Specs_Folder}/<spec-slug-id>.spec.md`. `engineer` owns the c
 
 ## Test data and artifacts
 
-| Boundary | Role | Path or materialization command | Format | Source checksum |
-| --- | --- | --- | --- | --- |
-| `<boundary>` | <input | companion | prerequisite> | `<path or command>` | `<format and semantics>` | `<checksum of the source file, or not-applicable>` |
+| Boundary | Role | Path or materialization command | Format | Source | Source checksum |
+| --- | --- | --- | --- | --- | --- |
+| `<boundary>` | <input | companion | prerequisite> | `<path or command>` | `<format and semantics>` | <public URL or DOI, `repository: <path>`, `derived from <boundary>`, or `generated locally, with the user's commitment to publish it`> | `<checksum of the source file, or not-applicable>` |
+
+<compatibility evidence of each compatibility group whose compatibility is not obvious, or omit>
 
 ## Component design
 
@@ -92,8 +94,13 @@ and `nextflow.md` for the Nextflow-only phases.
 ## Test data and reference outputs
 
 - Test data and artifacts lists only the test inputs: inputs, companions, and derived test
-  prerequisites, each with its path or materialization command, its format, and the checksum of
-  its source file. Generated files have no row.
+  prerequisites, each with its path or materialization command, its format, its source, and the
+  checksum of its source file. Generated files have no row. Source is the public URL or DOI of
+  the file; `repository: <path>` for data already in the repository, including links to external
+  datasets; `derived from <boundary>` for a prerequisite built from another row, whose command is
+  its Path or materialization command; or `generated locally, with the user's commitment to
+  publish it`. A brief note under the table gives the compatibility evidence of a compatibility
+  group only when it is not obvious.
 - Reference outputs has one entry per component that has a reference implementation, and is
   `None.` when none has. It states only the required properties of the reference outputs,
   never their paths or checksums: the generated files, with their paths, checksums, provenance,

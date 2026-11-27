@@ -70,12 +70,9 @@ software version, Apptainer invocation, and required bind mounts.
 
 ## Reference implementation
 
-A reference implementation is the default. Plan one for every new or modified local component
-that produces or modifies files: every `new` and `modify-local` component, and every
-`local-wiring` change that changes the files a component produces. Only a change that produces
-or modifies no file, such as wiring, channels, configuration, or parameters that leave every
-output unchanged, uses the default phases, with explicit assertions. A `modify-local` component
-goes through the full cycle from scratch, as a new one does.
+A reference implementation is the default for every `new` local component that produces files.
+A `modify-local` component, a `local-wiring` change, and a `new` component that produces no file
+use the default phases, with explicit assertions.
 
 For each component with a reference implementation, resolve `{Nextflow_Reference_Folder}` from
 `{Agents_file}`, and record in the component's Reference outputs entry of the plan:
@@ -88,7 +85,8 @@ The reference method may use an existing tool or upstream component command, or 
 Bash/Python implementation. It must not invoke, translate, or reuse the production implementation
 that the later test will exercise.
 
-Declare the component's phases in this order:
+Plan each component with a reference implementation as its own step, with these five phases in
+this order:
 
 1. `tester: reference-validation`
 2. `coder: reference-generation`

@@ -92,8 +92,9 @@ plan step, increment, or phase, without reinterpreting either, when:
   a blocking finding that agent-delegation returns as a stop, about the contract or left after
   the one repair that it routes; or either report lacks the `Verdict:` line, which counts as
   blocking;
-- after its approval commit, the contract differs from it in anything other than `Status`, or a
-  methods document's `Version` differs from its implementation plan's;
+- after its approval commit, the contract differs from it in anything other than `Status`, or,
+  after planning and before running the implementation plan, a methods document's `Version`
+  differs from its implementation plan's;
 - engineer reports a scientific gap in a methods document, a change that needs a new `Version`,
   which only the user sets, or a required implementation plan change it cannot resolve;
 - retries are exhausted, or the contract or implementation plan is ambiguous or contradictory;

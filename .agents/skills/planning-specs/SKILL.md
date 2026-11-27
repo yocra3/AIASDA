@@ -52,11 +52,11 @@ what it changes, not from the project:
 
 - **No Nextflow code**: plan it without Nextflow planning.
 - **Nextflow without new processing**: it changes only wiring, channels, configuration,
-  parameters, or the internals of existing components. Apply the Every Nextflow change and
-  Reference implementation sections of Nextflow planning; search no components.
+  parameters, or the internals of existing components. Apply the Every Nextflow change section
+  of Nextflow planning; search no components.
 - **New Nextflow processing**: it requires processing that the pipeline does not perform yet.
-  Apply the same sections and the New processing section, which uses nfcore-component-reuse
-  only for those requirements.
+  Apply the same section, the New processing section, which uses nfcore-component-reuse only for
+  those requirements, and the Reference implementation section.
 
 ## 3. Decompose it in steps
 

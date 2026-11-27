@@ -84,7 +84,7 @@ the analysis rules of that phase, when it has them.
 
 | Section | Phases | Purpose |
 | --- | --- | --- |
-| Removed | `tester: remove-tests`, `coder: remove-code` | At a new version, remove the tests and files of a removed increment. With `tester: remove-tests` only, remove the image check of a tier-4 image that the plan no longer uses. |
+| Removed | `tester: remove-tests`, `coder: remove-code` | At a new version, remove the tests and files of a removed increment; the test support code, `run-tests.sh` included, changes only in the following Setup. With `tester: remove-tests` only, remove the image check of a tier-4 image that the plan no longer uses. |
 | Setup | `coder: renumber` | At a new version that renumbers increments, rename their files. |
 | Setup | `tester: image-check`, `coder: image-build`, per tier-4 image | The image check in RED, then the base image, the resolved versions, the pinned recipe, the build, and the registry entry with the installed versions. |
 | Setup | `engineer: software-versions` | After the last image pair, fill the plan's `pending image-build` versions and effective parameters of the tier-4 software. |
@@ -128,8 +128,13 @@ Agents never compute on the real data.
   behavior; any other change, or a functional failure, goes to `engineer: replanning`, which
   resets both `test-setup` phases, and `tester: real-input-check` when the input checks change.
 - `run-tests.sh` records the exit status of every script it runs in `exit-status.tsv` of the
-  test run folder, which the checks of successful execution read.
-- On the real data, agents run only the input checks, which report failures without values.
+  test run folder, which the checks of successful execution read, and, just before and after each
+  render script, the files of the results and figures folders with their checksums, which the
+  report checks compare to show that rendering created or modified none. No check renders a
+  report itself.
+- On the user's real data, agents run only the input checks, which report failures without
+  values. The reference subset script reads the real reference resources, read-only, to derive
+  their subsets.
 - The same code runs on the test and real data, through two configuration files.
 - Tests check form, not results: files, formats, columns, row counts relative to an input,
   provenance files, and report sections. They never check statistics or other values.
@@ -153,41 +158,40 @@ check in its image:
   When the Tech Stack declares a language version, such as `R 4.4`, an image of any tier must
   have that version of the language.
 - Each image also provides the support packages, such as for data handling, input and output, or
-  figures, that the plan declares for its increments or the input checks, starting from the
-  packages of the Tech Stack and, for reports, the package of the report format. A replanning
-  re-resolves an image only on the user's request; for a methods change, such as a version that
-  the user fixes in the document, since nothing else changes a version; when a script's error
-  shows that the image lacks a package, which the replanning declares; or when the image file of
-  an image built from a recipe is lost. A re-resolved image is a new image, with a new ID, and
-  only the Software rows of the increments and input checks for which it is re-resolved move to
-  it. The old image keeps its other rows while anything still uses it; when
-  nothing does, the plan drops it and its Setup pair, and a Removed entry deletes its image
-  check; its registry entry stays.
+  figures, that the plan declares for its increments or the input checks, starting from the packages
+  of the Tech Stack and, for reports, the package of the report format. A replanning re-resolves an
+  image only on the user's request; for a methods change, such as a version that the user fixes in
+  the document, since nothing else changes a version; when the image lacks a package, which the
+  replanning declares, with the script's error or `coder`'s report as evidence; or when the image
+  file of an image built from a recipe is lost. A re-resolved image is a new image, with a new ID,
+  and only the Software rows of the increments and input checks for which it is re-resolved move to
+  it. The old image keeps its other rows while anything still uses it; when nothing does, the plan
+  drops it and its Setup pair, and a Removed entry deletes its image check; its registry entry
+  stays.
 - The plan gives a tier-4 image only its requirements: its packages, without versions except
   those that the methods document fixes, the test framework, the linter, and rmarkdown and Pandoc
   for reports. Its Software rows keep `pending image-build` until the image is built.
 - `coder` builds each tier-4 image in Setup, after `tester` writes its image check, which checks
-  that every package is present and that the versions the document fixes match. It
-  starts from the latest stable release of the base image of the ecosystem, such as
-  `rocker/r-ver` or `python`, pinned by tag and digest, never a development, pre-release or
-  floating tag; resolves the latest stable package versions with the native package manager; pins
-  them in the recipe, so that a rebuild gives the same image; and records the installed versions
-  in the registry entry. When the image check then fails, the agent responsible retries, as
+  that every package is present and that the versions the document fixes match. It starts from the
+  latest stable release of the base image of the ecosystem, such as `rocker/r-ver` or `python`,
+  pinned by tag and digest, never a development, pre-release or floating tag; resolves the latest
+  stable package versions with the native package manager; pins them in the recipe, so that a
+  rebuild gives the same image; and records the installed versions in the registry entry. When the
+  image check then fails, the agent responsible retries, as
   [agent-delegation](../.agents/skills/agent-delegation/SKILL.md#failure-routing) details; a
-  committed registry entry is never changed. `engineer: software-versions` then fills the
-  pending versions and effective parameters from that entry, and a replanning that adds a tier-4
-  image, also by re-resolving one, runs it again.
-- An image check runs only while its image is built; once it passes, the image is assumed
-  correct, and no agent, `run-tests.sh` or `run-analysis.sh` runs it again. It stays in the
-  repository as the record of the image's requirements. When a script later fails because its
-  image lacks a package, the script's error goes to a replanning, which replaces the image with a
-  new one; when it fails because of an incompatible version of a package, in an image of any
-  tier, the user fixes the version in the methods document, a methods change under its revision
-  rules, and the replanning that follows re-resolves the image. A lost image file built from a
-  recipe also goes to a replanning, which plans a new tier-4 image with a new ID, registry entry,
-  image check and build, and runs `engineer: software-versions` again. An unavailable registry
-  image of tiers 1 to 3 stops for the user, without replanning: the user pulls it again by its
-  digest.
+  committed registry entry is never changed. `engineer: software-versions` then fills the pending
+  versions and effective parameters from that entry, and a replanning that adds a tier-4 image, also
+  by re-resolving one, runs it again.
+- An image check runs only while its image is built; once it passes, the image is assumed correct,
+  and no agent, `run-tests.sh` or `run-analysis.sh` runs it again. It stays in the repository as the
+  record of the image's requirements. When an image later lacks a package, the script's error or
+  `coder`'s report goes to a replanning, which replaces the image with a new one; when a script
+  fails because of an incompatible version of a package, in an image of any tier, the user fixes the
+  version in the methods document, a methods change under its revision rules, and the replanning
+  that follows re-resolves the image. A lost image file built from a recipe also goes to a
+  replanning, which plans a new tier-4 image with a new ID, registry entry, image check and build,
+  and runs `engineer: software-versions` again. An unavailable registry image of tiers 1 to 3 stops
+  for the user, without replanning: the user pulls it again by its digest.
 - Recipes are versioned in `{Analysis_Recipes_Folder}`; built images are not.
 
 ## Versions and revisions
@@ -200,8 +204,9 @@ check in its image:
 - Within a version, only new steps at the end whose output no existing step uses, changes to the
   results to report, references, and wording fit. A change to how results are computed, such as
   removing or modifying a methods step, a global parameter that a step uses, Design, or Input
-  data, needs a new `Version`; `engineer` stops and suggests one when a same-version diff needs
-  it.
+  data, needs a new `Version`, as does a new step that is not last or a reused or renumbered step
+  ID. Contract validation reports such a change within a version as blocking, and `engineer`
+  stops and suggests a new `Version` when a same-version diff needs it.
 - `engineer` replans from the diff since the approval commit. Within a version it only appends
   increments. At a new version it moves removed increments to Removed, renumbers the increments
   from `01` (`coder: renumber` renames their files), and resets the markers of every modified

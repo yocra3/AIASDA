@@ -96,15 +96,14 @@ With an approval commit, check the diff against the table:
   or to Results to report that no row records.
 - Blocking: while `Version` is still the approved one, a change that requires a new `Version`
   under the template's revision rules, including a new step whose output an existing step uses by
-  the omission rule. Explain that the change alters how results are computed, while the user may
-  already have run the approved version's scripts, so it needs a new `Version`, which only the
+  the omission rule, a new step that is not last in execution order, and a step ID that was
+  reused or renumbered. Explain that the change alters how results are computed, while the user
+  may already have run the approved version's scripts, so it needs a new `Version`, which only the
   user sets.
 - Blocking: a row of the table at the approval commit that was deleted or changed. Approved rows
   are immutable; rows added since that commit may still be edited.
 - Non-blocking: an imprecise row added since the approval, such as a wrong section, change type,
-  version, or description; a content change to another section with no row; and, within a
-  version, a new step that is not last in execution order or a step ID that was reused or
-  renumbered.
+  version, or description; and a content change to another section with no row.
 - Wording corrections that do not change content need no row and are not findings.
 
 ## Template conformance

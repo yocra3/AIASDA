@@ -61,14 +61,13 @@ because a source names it.
 
 Only when no public source provides a compatible input may it be generated locally, and only
 with the user's commitment to publish it, given in the planning brief. Without that commitment,
-stop and report the input role and the sources searched. Give a locally generated input its
-generation command in Test data and artifacts, and state there that it is generated locally and
-that the user committed to publish it.
+stop and report the input role and the sources searched. Record a locally generated input in
+Test data and artifacts, with its generation command and the Source that the
+[implementation plan template](plan.template.md) gives for it.
 
 ## Record
 
-For each selected file or compatibility group, document the search result or
-rationale, repository, record URL or DOI, exact file URLs, required companion
-files, input role, and the compatibility evidence that matters to the test.
-State any still-missing input roles separately instead of rejecting compatible
-files already found. Prefer small, stable inputs.
+Record each selected file in Test data and artifacts, with its Source and the compatibility
+evidence, as the [implementation plan template](plan.template.md) defines them. State any
+still-missing input roles separately instead of rejecting compatible files already found.
+Prefer small, stable inputs.

@@ -35,7 +35,9 @@ implementation plan, including `<agent>: validation-fix`.
   frozen: only a Setup phase changes it, and an `<agent>: validation-fix` may fix lint findings
   in it without changing its behavior. When another phase needs to change it, or it fails
   functionally, stop and report it; the change needs an `engineer: replanning`.
-- Read or run nothing on the user's real inputs, except as `tester: real-input-check` defines.
+- Read or run nothing on the user's real `INPUT_<NAME>` data, except as
+  `tester: real-input-check` defines. As an exception, the reference subset script may read the
+  `REF_<NAME>` resources at their Location, read-only.
 
 ## `coder: renumber`
 
@@ -237,6 +239,11 @@ Each of these rules follows the entry of its phase in [common.md](common.md).
 - Do not confirm GREEN; the full run of `coder: full-validation` covers what remains. An
   increment is removed only at a new version, which leaves `tester: test-setup` pending, so the
   test inputs and configuration are not yet current.
+
+### `coder: remove-code`
+
+- Do not change the test support code, not even references to the removed increment's scripts:
+  `coder: test-setup` rewrites `run-tests.sh`, its script list included, in the following Setup.
 
 ### `tester: test`
 
