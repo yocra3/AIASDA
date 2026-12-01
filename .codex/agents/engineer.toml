@@ -1,6 +1,6 @@
 name = "engineer"
 description = "Implementation planner that maintains one implementation plan per approved specification or analysis methods document, and the applicable data model."
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 

@@ -1,6 +1,6 @@
 name = "reviewer"
 description = "Read-only reviewer that validates a methods document or specification before its approval commit, or reviews completed work against its approved contract and implementation plan."
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 

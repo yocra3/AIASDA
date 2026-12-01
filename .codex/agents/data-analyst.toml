@@ -1,6 +1,6 @@
 name = "data_analyst"
 description = "User-facing data analyst that writes and revises one analysis methods document per analysis with the user, leaving it at Draft."
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 

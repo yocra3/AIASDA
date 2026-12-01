@@ -357,12 +357,12 @@ documents alike, and the agents of every environment are generated from neutral 
   no agent and run only in the main session. Claude Code subagents cannot restrict skills, so
   there the Skills section is the only restriction. `dev-ops` makes the local release commit of
   an authorized release with `commit-changes`, as `releasing-version` now states.
-- Models follow three profiles: `high` (`gpt-6-sol`, `claude-opus-5-5`) for `analyst`,
+- Models follow three profiles: `high` (`gpt-6.2-sol`, `claude-opus-5-5`) for `analyst`,
   `architect`, `craftsman`, `data-analyst`, `engineer`, `implementation-coordinator`,
-  `product-owner` and `reviewer`; `medium` (`gpt-6-sol`, `claude-sonnet-5-5`) for `coder`,
-  `tester` and `cleaner`; and `low` (`gpt-6-luna`, `claude-haiku-5-5`) for `dev-ops`. The only
-  model that changes is `cleaner`'s in Codex, from `gpt-6-luna` to `gpt-6-sol`; efforts are
-  unchanged.
+  `product-owner` and `reviewer`; `medium` (`gpt-6.2-sol`, `claude-sonnet-5-5`) for `coder`,
+  `tester` and `cleaner`; and `low` (`gpt-6-luna`, `claude-haiku-5-5`) for `dev-ops`. In Codex,
+  every agent that used `gpt-6-sol` now uses `gpt-6.2-sol`, and `cleaner` moves from
+  `gpt-6-luna` to `gpt-6.2-sol`; Claude Code models and efforts are unchanged.
 - Agent names are hyphenated in every text, such as `implementation-coordinator`, and the analysis
   Finalization marker is `dev-ops: code-documentation`. The generated Codex agents keep the
   underscore form in their `name` field.

@@ -1,6 +1,6 @@
 name = "product_owner"
 description = "Product owner that creates or updates one testable lifecycle specification."
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 
