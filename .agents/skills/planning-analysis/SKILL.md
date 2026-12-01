@@ -58,8 +58,8 @@ result to report, and input for the stop conditions below before planning.
 
 From Input data and Global parameters, write Configuration. Derive the technical requirements
 that the steps' functions impose on the inputs, and choose the language of the input checks and
-the support packages of their image. Write the synthetic data rules with planted signal, the
-reference subset rules, and the seeds.
+their support packages, as the template's Input checks rules define them. Write the synthetic
+data rules with planted signal, the reference subset rules, and the seeds.
 
 Declare support packages as the template defines them, starting from the packages that the Tech
 Stack of `{Agents_file}` declares, when present: in the line of the language, or for a report in
@@ -67,19 +67,20 @@ its R and Reports lines.
 
 ## 4. Plan increments and reports
 
-Group the methods steps into computation increments in execution order, with the language and
-support packages of each, and choose each increment's verification mode. Decide the reports from
-Results to report, with their support packages; the package of the report output format that
-the Tech Stack declares, such as `BiocStyle` for `BiocStyle::html_document`, is a support
-package of every report increment.
+Group the methods steps into computation increments in execution order, with the language,
+support packages, and command-line tools of each, and, for an increment that calls tools, the
+language of its checks, as the template defines them, and choose each increment's verification
+mode. Decide the reports from Results to report, with their support packages; the package of the
+report output format that the Tech Stack declares, such as `BiocStyle` for
+`BiocStyle::html_document`, is a support package of every report increment.
 
 ## 5. Select software and images
 
-Use selecting-container-images for every increment and for the input checks, with any version
-that the document fixes. From its records, fill Images and the Setup image pairs; fill Software
-and effective parameters from the resolved versions and their documentation, and with
-`pending image-build` where the template leaves a tier-4 value pending. When no image can provide
-every package of an increment, split the increment and repeat this step.
+Use selecting-container-images for the languages of the increments, their checks, and the input
+checks, and for the command-line tools of each increment that calls tools, with any version that
+the document fixes. From its records, fill Images and the Setup image pairs; fill Software and
+effective parameters from the resolved versions and their documentation, and with
+`pending image-build` where the template leaves a tier-4 value pending.
 
 ## 6. Write outputs and criteria
 
@@ -114,15 +115,19 @@ Replanning for implementation evidence, with no document change, follows the sam
   propagate the change, directly or transitively through `Depends on`, to every increment whose
   methods, inputs, images, outputs, or criteria must change. Unchanged increments keep their
   markers, also when renumbered.
-- Keep the resolved versions and the chosen images. Re-resolve an image only when the user asks;
-  when a methods change requires it, such as a version that the user fixes in the document, since
-  nothing else changes a version; when the image lacks a package, such as a support package,
-  which you then declare, with the script's error or coder's report as evidence; or when the
-  image file of an image built from a recipe is lost, which you re-resolve as a new tier-4 image
-  with the same requirements. A re-resolved image is a new image with a new ID, which replaces the
-  old ID everywhere in the implementation plan, with the new image's digest, versions, and
-  effective parameters as the template's rules give them for its tier. Remove the old image's
-  Images row and, for a tier-4 image, its Setup pair; its registry entry and image check stay.
+- Keep the chosen images and their versions. Plan a new version of an image, with the next `N` of
+  the registry template, only when the user asks; when the document fixes a new version of one of
+  its packages, since nothing else changes a version; when it lacks a package, such as a support
+  package, which you then declare, with the script's error or coder's report as evidence; or when
+  the image file of an image built from a recipe is lost. Select the new version with
+  selecting-container-images, from the old requirements with the change, at tier 4 for a lost
+  image file. It replaces the old ID everywhere in the implementation plan, so every increment of
+  its language or tool uses it, with its digest, versions, and effective parameters as the
+  template's rules give them for its tier. A new version alone modifies no increment, and the
+  reset Finalization's `coder: full-validation` reruns the completed ones in it; an image change
+  modifies only the increments whose own packages, methods, or `Tool image`, other than by a new
+  version, change. Remove the old version's Images row and, for tier 4, its Setup pair; its
+  registry entry and image check stay.
 - Reset to pending:
   - the Execution markers of every modified increment;
   - every Finalization marker;
@@ -133,8 +138,8 @@ Replanning for implementation evidence, with no document change, follows the sam
     frozen test support code must change or fails functionally, and also
     `tester: real-input-check` when the change affects the input checks;
   - `coder: renumber` when a new version changes some increment number;
-  - `engineer: software-versions` when a new tier-4 image is added, also by re-resolving an
-    image, which also adds its new, pending `tester: image-check` and `coder: image-build` pair.
+  - `engineer: software-versions` when a tier-4 image, new or a new version, is added, with its
+    new, pending `tester: image-check` and `coder: image-build` pair.
 - Within a version, only append: new increments go at the end, with the next `NN`, and no
   increment is removed or renumbered.
 - At a new version, move each removed increment from Increments to Removed, as one entry with all
@@ -161,7 +166,7 @@ the document or choosing for it, when:
 - the document has no approval commit or differs from it, or several implementation plans
   match, or an existing one has no approval commit in its header;
 - the Tech Stack of `{Agents_file}` declares no test framework or linter for the language of an
-  increment or of the input checks.
+  increment, of its checks, or of the input checks.
 
 A package version that no image of tiers 1 to 3 provides is not a stop here: its image goes to
 tier 4, whose build stops when a version that the document fixes cannot be installed.

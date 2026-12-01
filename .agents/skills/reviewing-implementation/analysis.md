@@ -7,7 +7,7 @@ document is the contract. Take every path and file name from the Analysis layout
 
 ## Scope
 
-Review every increment of the implementation plan, with its `Files`, `Methods`, `Image`,
+Review every increment of the implementation plan, with its `Files`, `Methods`, `Tool image`,
 `Results`, Expected outputs, and acceptance criteria; its entry in Reports for a report
 increment; the shared functions in `{Analysis_Shared_Functions_file}`; and `run-analysis.sh`.
 
@@ -16,14 +16,14 @@ increment; the shared functions in `{Analysis_Shared_Functions_file}`; and `run-
 - Check point by point that each computation script implements its methods steps as the methods
   document states them: tool, inputs, non-default parameters, filters, model, and multiple-testing
   correction, read with the document's omission rules, using the software of the implementation
-  plan's Software and effective parameters and running in its increment's image.
+  plan's Software and effective parameters and running in its image.
 - Check what each report computes against its entry in Reports, and that its prose only states
   what each table or figure shows and which file or methods step produced it.
 - Check that each table, file, and figure that a computation script or a report produces is one
   that the implementation plan declares, in Expected outputs or in the report's entry in Reports.
 - Check that `run-analysis.sh` checks every image it uses and runs the input checks before the
   first script, then runs every increment's computation and render scripts in `NN` order, each in
-  its increment's image.
+  its image.
 - Do not review result values.
 
 ## Classification

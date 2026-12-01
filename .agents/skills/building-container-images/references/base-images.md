@@ -12,11 +12,9 @@ Choose the row that fits the packages of the image's Contents:
 | R, CRAN only | `rocker/r-ver:<X.Y.Z>` | `install.packages()` from a dated Posit Public Package Manager snapshot | the snapshot date |
 | R, with Bioconductor | `bioconductor/bioconductor_docker:RELEASE_<X>_<Y>` | `BiocManager::install()`; CRAN packages from a dated snapshot | the Bioconductor release and the snapshot date |
 | Python | `python:<X.Y.Z>-slim` | `pip install` | `==` on every package installed |
-| A command-line tool that only Bioconda provides | `mambaorg/micromamba:<X.Y.Z>` | `micromamba install` from conda-forge and bioconda | `=<version>` on every package installed |
+| A tool image, or the Bash test image | `mambaorg/micromamba:<X.Y.Z>` | `micromamba install` from conda-forge and bioconda | `=<version>` on every package installed |
 
-- Prefer the native package manager of the language over conda. Use the micromamba base only
-  when the image needs a command-line tool that only Bioconda provides, and then install every
-  package of the image with micromamba.
+- Build a language image with the native package manager of its language.
 - When no row fits the image's packages, stop and report it: the user chooses the base image.
 
 ## Versions
@@ -32,10 +30,12 @@ Choose the row that fits the packages of the image's Contents:
   such as pip's `--pre`, or a package from an untagged commit or branch of a repository.
 - **Fixed versions.** Install a version that the methods document fixes exactly, and give every
   other package the latest stable release compatible with it.
-- **Resolution.** Resolve the versions with the package manager against the pinned source: from
-  a dry run where the manager has one, otherwise from a first build in which only the fixed
-  versions are pinned, reading the installed versions in the image. Then pin every resolved
-  version in the recipe.
+- **Resolution.** The package manager resolves a compatible combination of versions and
+  dependencies against the pinned source: pip's resolver, the micromamba solver, or, for R, the
+  dated CRAN snapshot with the Bioconductor release of BiocManager, which give a consistent set.
+  Take the versions from a dry run where the manager has one, otherwise from a first build in
+  which only the fixed versions are pinned, reading the installed versions in the image. Then pin
+  every resolved version in the recipe.
 - **Base pin.** Pin the base image by tag and digest: in a Dockerfile,
   `FROM <image>:<tag>@sha256:<digest>`; in an Apptainer definition file, `Bootstrap: docker` and
   `From: <namespace>/<name>:<tag>@sha256:<digest>`.
@@ -76,7 +76,7 @@ Choose the row that fits the packages of the image's Contents:
   `pip install --dry-run --ignore-installed --report - <packages>`. pip selects only stable
   releases unless `--pre` is given. Pin every package of the report with `==`.
 
-## Command-line tools from Bioconda
+## Tool images and the Bash test image
 
 - `mambaorg/micromamba` tags that do not contain `git` are rolling, so the digest is what fixes
   the image.

@@ -14,9 +14,8 @@ with the versions installed, so that tester's image check for that image passes.
 Resolve global placeholders from `{Agents_file}`. Read:
 
 - the image's row in the implementation plan's Images table: its ID, its recipe path in
-  `{Analysis_Recipes_Folder}`, and its Contents: every package, without a version except those
-  that the methods document fixes, the test framework, the linter, and rmarkdown and Pandoc when
-  listed;
+  `{Analysis_Recipes_Folder}`, and its Contents, without versions except those that the methods
+  document fixes;
 - [references/base-images.md](references/base-images.md), which defines the base images, the
   version rules, and how to pin both;
 - `{Agents_Folder}/references/templates/container-images.template.md` and `{Analysis_Images_file}`;
@@ -38,9 +37,9 @@ On a retry, overwrite the uncommitted recipe, image file, and entry of the faile
 
 1. **Base image.** Choose the base image of the image's ecosystem, its latest stable tag, and
    that tag's digest, as the reference defines them.
-2. **Versions.** Resolve the version of every package with the package manager of its ecosystem,
-   as the reference defines it: each version that the methods document fixes exactly, and the
-   latest stable release compatible with them for every other package.
+2. **Versions.** Resolve the version of every package and its dependencies with the package
+   manager of its ecosystem, as the reference defines it: each version that the methods document
+   fixes exactly, and the latest stable release compatible with them for every other package.
 3. **Recipe.** Write the recipe at the implementation plan's recipe path: an Apptainer definition
    file or a Dockerfile, as the execution rules declare. Pin the base image by tag and digest and
    everything resolved, such as the snapshot date, the release, or each exact version, so that a
@@ -71,8 +70,11 @@ On a retry, overwrite the uncommitted recipe, image file, and entry of the faile
   `docker` group or rootless Docker. Also stop when the build tool is not installed.
 - **No base image.** When no base image of the reference fits the image's packages, stop and
   report the packages; the user chooses the base image.
-- **Unavailable fixed version.** When a version that the methods document fixes cannot be
-  installed, alone or with the other packages, stop and report it; only the user changes it.
+- **Unresolved conflict.** When the package manager finds no compatible combination of the
+  image's packages with the versions that the methods document fixes, stop and report the
+  conflicting packages; the user decides whether to split the image in two.
+- **Unavailable fixed version.** When the pinned source does not provide a version that the
+  methods document fixes, stop and report it; only the user changes it.
 
 # Boundaries
 

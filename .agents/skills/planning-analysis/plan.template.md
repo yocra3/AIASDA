@@ -22,9 +22,9 @@ Write acceptance criteria with the EARS guide in
 
 ## Images
 
-| ID | Tier | Image | Contents | Used by |
+| ID | For | Tier | Image | Contents |
 | --- | --- | --- | --- | --- |
-| `<ID>` | `<1 registry, 2 BioContainers, 3 Seqera Containers, or 4 recipe>` | `<URI, or recipe path for tier 4>` | `<packages with versions, or for tier 4 without versions except those that the document fixes>; tests: <framework>; lint: <linter>; <rmarkdown and Pandoc, if present>` | `<increment numbers, input checks>` |
+| `<ID>` | `<R, Python, Bash tests, or the names of the tools>` | `<1 registry, 2 BioContainers, 3 Seqera Containers, or 4 recipe>` | `<URI, or recipe path for tier 4>` | `<packages with versions, or for tier 4 without versions except those that the document fixes>; for a language image: tests: <framework>; lint: <linter>; <rmarkdown and Pandoc, if present>` |
 
 ## Configuration
 
@@ -37,7 +37,6 @@ Write acceptance criteria with the EARS guide in
 ## Input checks
 
 - **Language**: `<R | Python | Bash>`
-- **Image**: `<image ID>`
 
 | Input | Technical requirement | Derived from |
 | --- | --- | --- |
@@ -85,7 +84,8 @@ Write acceptance criteria with the EARS guide in
 
 - **Kind**: `<computation | report>`
 - **Language**: `<R | R Markdown | Python | Bash>`
-- **Image**: `<image ID>`
+- **Tool image**: `<image ID of the tools that a Bash increment calls, or none>`
+- **Checks language**: `<R | Python for an increment with a Tool image, or none>`
 - **Verification**: `<synthetic | post-run>`
 - **Files**: `<NN>-<slug>.<ext>`
 - **Methods**: `<M1, M2, or none>`
@@ -152,10 +152,10 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 
 - One row per package that a methods step uses, with its resolved version and the image that
   provides it.
-- A support package is one that no methods step names and that an increment, a report, or the
-  image of the input checks needs, such as for data handling, file input and output, figures, or
-  the synthetic data generator. It gets one row per image that provides it, with `Steps` = the
-  increment numbers or `input checks` that use it in that image, and `Effective parameters` =
+- A support package is one that no methods step names and that an increment or its checks, a
+  report, or the input checks need, such as for data handling, file input and output, figures,
+  or the synthetic data generator. It gets one row, with the language image of its language,
+  `Steps` = the increment numbers or `input checks` that use it, and `Effective parameters` =
   `none`. The user removes these rows for the manuscript.
 - Digest is the image's digest for tiers 1 to 3, and `registry` for tier 4: `coder` records it in
   `{Analysis_Images_file}` under the image ID at `coder: image-build`.
@@ -172,14 +172,13 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 
 ## Images
 
-- Every increment and the input checks run in exactly one image of the Images table, as
-  selecting-container-images selects it. The image of the input checks also runs the synthetic
-  data generator and the reference subset script.
+- The Images table holds the language images, the Bash test image, and the tool images that
+  selecting-container-images selects, one row each. The rules for every phase of
+  `{Agents_Folder}/references/phases/analysis.md` state which image runs each script and check.
 - A tier-4 image's Image is its recipe path in `{Analysis_Recipes_Folder}`, and its Contents give
-  every package without a version, except those that the methods document fixes, the test
-  framework, the linter, and rmarkdown and Pandoc for a report increment; `coder` chooses its base
-  image and resolves the other versions when it builds it. It has one `tester: image-check` and
-  `coder: image-build` pair in Setup.
+  its requirements without versions, except those that the methods document fixes; `coder`
+  chooses its base image and resolves the other versions when it builds it. It has one
+  `tester: image-check` and `coder: image-build` pair in Setup.
 
 ## Configuration
 
@@ -194,6 +193,9 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 
 - Input checks check the Input data of the methods document and every technical requirement of
   this section.
+- The Language is that of the input checks, the synthetic data generator, and the reference subset
+  script: R or Python when an input format needs a reader package, which is then a support
+  package of that language, such as `Rsamtools` or `pysam` for BAM; Bash only when none does.
 - A technical requirement is what a step's functions require of an input that Input data does
   not state, such as integer counts for `DESeq2::DESeqDataSetFromMatrix`, a sorted and indexed
   BAM, or the same chromosome naming in two inputs. Derive it only from what the functions
@@ -234,6 +236,12 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
   `Methods: none`.
 - `Results` lists the results of Results to report that the increment produces as an output file
   or a report section. Every result is produced by at least one increment.
+- A methods step that runs command-line tools, alone or together, such as `bwa` piped into
+  `samtools`, belongs to a Bash increment whose script calls only those tools, with their image as
+  `Tool image`. The increment's output checks are in its `Checks language`, R or Python, chosen so
+  that a support package of that language reads the tools' output format, such as `Rsamtools` or
+  `pysam` for BAM. Every other increment has `Tool image: none` and `Checks language: none`, and its
+  checks are in its `Language`.
 - Use `synthetic` unless a step cannot run on synthetic data even with planted signal, for
   example an external tool that needs full references or large resources. A `synthetic`
   increment must not depend on a `post-run` increment; declare such an increment `post-run` too.

@@ -10,9 +10,8 @@ Tests live with the test support code in `{Analysis_Test_Code_Folder}`, but thes
 only tests and their static data. Every other path comes from the Analysis layout keys in `{Agents_file}`. Read each
 increment, its acceptance criteria, and its verification mode from the implementation plan.
 
-Under the execution rules in `{Agents_file}`, each increment's checks run in the increment's
-image, the `{Analysis_Images_file}` entry named by its `Image` ID, and the setup tests run in the
-image of the implementation plan's Input checks section.
+Checks and setup tests run in the images that the rules for every phase of
+`{Agents_Folder}/references/phases/analysis.md` assign.
 
 ## Allowed and forbidden output checks
 
@@ -32,10 +31,10 @@ image of the implementation plan's Input checks section.
 Write one image check per tier-4 image, a Bash script run on the host that finds the image through
 its `{Analysis_Images_file}` entry and runs read-only commands in it. It stays in the repository as
 the record of the image's requirements. It checks that the entry and its image file exist, that the
-image provides every package of the image's Contents in the Images table, the test framework and the
-linter listed there, and rmarkdown and Pandoc when listed, and that each version given there
-matches. Contents give only the versions that the methods document fixes; the check tests no other
-version, since the build resolves them. A missing entry or image file means the image is missing.
+image provides every item of the image's Contents in the Images table, and that each version given
+there matches. Contents give only the versions that the methods document fixes; the check tests no
+other version, since the build resolves them. A missing entry or image file means the image is
+missing.
 
 ## Setup tests
 
@@ -65,19 +64,20 @@ test support code creates, and never read the user's `INPUT_<NAME>` data.
 ## Frameworks
 
 Each increment's output checks use the test framework that the Tech Stack of `{Agents_file}`
-declares for the increment's `Language`, in the increment's image, and the setup tests the one it
-declares for the language of the Input checks section, never a language profile's default. Name
-each test file with the increment's two-digit `NN` and slug in the framework's pattern.
+declares for the increment's `Checks language`, or its `Language` when that is `none`, and the setup
+tests the one it declares for the language of the Input checks section, never a language profile's
+default. Name each test file with the increment's two-digit `NN` and slug in the framework's
+pattern.
 
 ## Check modes
 
-The execution runner, `run-tests.sh`, runs the checks and, for analysis, replaces the
-session-level setup of the language profiles. Its `increment <NN>` mode runs the checks of one
-increment; its `synthetic [NN]` mode runs the setup tests, the input checks, and the checks of
-every `synthetic` increment, up to `NN` when given; its `setup` mode runs only the setup tests;
-and its `post-run` mode runs only the output checks. It sets
-`ANALYSIS_TEST_MODE` to `synthetic` in its `increment` and `synthetic` modes and to `post-run` in
-its `post-run` mode; in these rules, `synthetic` mode and `post-run` mode mean that value.
+The execution runner, `run-tests.sh`, runs the checks and, for analysis, replaces the session-level
+setup of the language profiles. Its `increment <NN>` mode runs the checks of one increment; its
+`synthetic [NN]` mode runs the setup tests, the input checks, and the checks of every `synthetic`
+increment, up to `NN` when given; its `setup` mode runs only the setup tests; and its `post-run`
+mode runs only the output checks. It sets `ANALYSIS_TEST_MODE` to `synthetic` in its `increment` and
+`synthetic` modes and to `post-run` in its `post-run` mode; in these rules, `synthetic` mode and
+`post-run` mode mean that value.
 
 - In `synthetic` mode, checks read the folders defined by the test configuration. In `post-run`
   mode, they load the real configuration and read the version folders written by the user's full

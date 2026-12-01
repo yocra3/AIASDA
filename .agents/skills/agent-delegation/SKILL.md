@@ -88,14 +88,14 @@ resolved.
   scope, dependencies, phase order, technical decisions, or acceptance-criterion mapping of the
   implementation plan must change; when the frozen test support code of an analysis must change
   or fails functionally; when the image of an analysis lacks a package, with the script's error
-  or coder's report as evidence; or when the image file of an image built from a recipe,
-  as for tier 4, is lost, which the replanning replaces with a new image. Two image stops are not
+  or coder's report as evidence, or when the image file of an image built from a recipe, as for
+  tier 4, is lost; the replanning plans a new version of that image. Two image stops are not
   one, and go to the coordinator: an unavailable image pulled from a registry by its digest, of
   tiers 1 to 3, is an environment stop, which the user resolves by pulling it again by that
   digest, without replanning; and a script's error that
   shows an incompatible version of a package, in an image of any tier, is a stop for the user,
   who fixes the version in the methods document, a methods change under its revision rules,
-  after which a replanning re-resolves the image.
+  after which a replanning plans a new version of the image.
 - Route each `full-validation` failure by file, as `<agent>: validation-fix`, by the phase that
   changed the file: tests, image checks, and their static data to tester; a file that a cleaner
   phase changed after coder's last change to it, `cleaner: refactor` in a specification plan or

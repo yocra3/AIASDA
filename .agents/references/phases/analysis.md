@@ -8,15 +8,16 @@ analysis rules of the phases of [common.md](common.md) that analysis plans use.
 These rules apply to every phase of `tester`, `coder`, and `cleaner` in an analysis
 implementation plan, including `<agent>: validation-fix`.
 
-- Read the language and image of the Input checks section from the implementation plan and,
-  when the phase acts on an increment, the increment, its `Files`, `Image`, `Language`, methods
-  steps, and acceptance criteria. Take every path and file name from the Analysis layout keys in
-  `{Agents_file}`, resolved for the analysis.
-- Run every command under the execution rules in `{Agents_file}`: an increment's scripts and
-  checks in its image, the `{Analysis_Images_file}` entry named by its `Image` ID; the reference
-  subset script, the synthetic data generator, the input checks, and the setup tests in the image
-  of the input checks; the execution runner (`run-tests.sh` in `{Analysis_Test_Code_Folder}`) and
-  the image checks on the host.
+- Read the language of the Input checks section from the implementation plan and, when the
+  phase acts on an increment, the increment, its `Files`, `Language`, `Tool image`,
+  `Checks language`, methods steps, and acceptance criteria. Take every path and file name from
+  the Analysis layout keys in `{Agents_file}`, resolved for the analysis.
+- Run every command under the execution rules in `{Agents_file}`, in the images of the
+  implementation plan's Images table, each the `{Analysis_Images_file}` entry of its ID: every
+  script and check of a language in the language image of that language, R Markdown in the R
+  image and Bash in the Bash test image, except an increment's script that calls command-line
+  tools, which runs in its `Tool image`; the execution runner (`run-tests.sh` in
+  `{Analysis_Test_Code_Folder}`) and the image checks on the host.
 - An increment is GREEN when `run-tests.sh increment <NN>` passes: the increment's scripts run
   and its checks pass, reusing the earlier increments' outputs in `{Analysis_Test_Run_Folder}`.
   When it fails, locate the error with `run-tests.sh synthetic <NN>`, which also empties

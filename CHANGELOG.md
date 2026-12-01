@@ -30,30 +30,50 @@ documents alike, and the agents of every environment are generated from neutral 
   when its image is built, in `tester: image-check` and `coder: image-build`, and stays in the
   repository as the record of the image's requirements; no other phase and no mode of `run-tests.sh`
   runs it. When an image later lacks a package, the script's error or `coder`'s report goes to
-  `engineer: replanning`, which declares the package and plans a new image. An incompatible version
-  of a package, in an image of any tier, stops for the user, who fixes the version in the methods
-  document, a methods change under its revision rules; the replanning that follows re-resolves the
-  image. A lost image file built from a recipe goes to `engineer: replanning`, which plans a new
-  tier-4 image with a new ID, registry entry, `tester: image-check` and `coder: image-build` pair,
-  and resets `engineer: software-versions`. An unavailable registry image of tiers 1 to 3 stops for
-  the user without replanning: the user pulls it again by its digest.
+  `engineer: replanning`, which declares the package and plans a new version of the image, such as
+  `r-v2` after `r-v1`, that every increment of its language or tool then uses. An incompatible
+  version of a package, in an image of any tier, stops for the user, who fixes the version in the
+  methods document, a methods change under its revision rules; the replanning that follows plans a
+  new version of the image. A lost image file built from a recipe goes to `engineer: replanning`,
+  which plans a new tier-4 version of the image, with its `tester: image-check` and
+  `coder: image-build` pair, and resets `engineer: software-versions`. An unavailable registry
+  image of tiers 1 to 3 stops for the user without replanning: the user pulls it again by its
+  digest.
+- Container images per analysis: one language image per language, such as R or Python, with the
+  methods and support packages of that language, its declared test framework and linter, and
+  rmarkdown and Pandoc in the R image for reports, which runs every script, check and lint of that
+  language, the input checks included; one tool image per command-line tool, such as an aligner
+  or METAL, or per set of tools that one methods step uses together, such as `bwa` piped into
+  `samtools`, with only those tools, which runs only the Bash script of the increment that calls
+  them; and a Bash test image with the declared Bash test framework and linter for the other Bash
+  scripts, checks and lint. The checks of an increment that calls tools are in R or Python, its
+  `Checks language`, which `engineer` chooses so that a support package of that language image
+  reads the tools' output format, such as `Rsamtools` or `pysam`. The input checks, the synthetic
+  data generator and the reference subset script are in R or Python, with the support packages
+  that read the input formats, and in Bash only when no format needs a reader package. Image IDs
+  are `<language>-v<N>`, `bash-v<N>` or `<tool>-v<N>`, such as `r-v1`, `metal-v1` or
+  `bwa-samtools-v1`, and each new version of an image gets the next `N`.
 - Container images in four tiers: the project registry, BioContainers, Seqera Containers and a
-  recipe that `coder` builds in Setup, with `tester: image-check` and `coder: image-build`. When the
-  Tech Stack declares a language version, such as `R 4.4`, an image of tiers 1 to 3 qualifies only
-  with that version of the language, and a tier-4 image is built on it. The plan gives a tier-4
-  image only its requirements, with no base image and no versions except those that the methods
-  document fixes, and its Software rows say `pending image-build`. The image check requires every
-  package and the fixed versions. `building-container-images` chooses the base image of the
-  ecosystem from its reference `base-images.md`, such as `rocker/r-ver` with a dated Posit Package
-  Manager snapshot, `bioconductor/bioconductor_docker`, `python` or `mambaorg/micromamba`, at its
-  latest stable release, pinned by tag and digest; resolves the latest stable package versions with
-  the native package manager, never development, pre-release or floating ones; pins them in the
-  recipe; and records the installed versions in the registry entry. It stops when a fixed version
-  cannot be installed. When the image check fails after the build, `coder: image-build` is retried
-  like a failed GREEN, and the retry may overwrite the uncommitted files of the failed attempt; a
-  committed entry is never changed, and a rebuilt image gets a new ID.
-  `engineer: software-versions` then fills the pending versions and effective parameters from that
-  entry, and a replanning that adds a tier-4 image, also by re-resolving an image, resets it.
+  recipe that `coder` builds in Setup, with one `tester: image-check` and `coder: image-build` pair
+  per recipe-built image. Language images come mostly from Seqera Containers or a recipe, and tool
+  images mostly from BioContainers, Seqera Containers or the registry. When the Tech Stack declares
+  a language version, such as `R 4.4`, a language image of tiers 1 to 3 qualifies only with that
+  version of the language, and a tier-4 image is built on it. The plan gives a tier-4 image only its
+  requirements, with no base image and no versions except those that the methods document fixes, and
+  its Software rows say `pending image-build`. The image check requires every requirement and the
+  fixed versions. `building-container-images` chooses the base image of the ecosystem from its
+  reference `base-images.md`, such as `rocker/r-ver` with a dated Posit Package Manager snapshot,
+  `bioconductor/bioconductor_docker`, `python` or `mambaorg/micromamba`, at its latest stable
+  release, pinned by tag and digest; resolves the latest stable package versions with the native
+  package manager, never development, pre-release or floating ones, which also resolves their
+  compatibility; pins them in the recipe; and records the installed versions in the registry entry.
+  It stops when a fixed version is not available, and when the package manager finds no compatible
+  combination with the fixed versions, for the user to decide whether to split the image. When the
+  image check fails after the build, `coder: image-build` is retried like a failed GREEN, and the
+  retry may overwrite the uncommitted files of the failed attempt; a committed entry is never
+  changed, and a rebuilt image gets the next `N`. `engineer: software-versions` then fills the
+  pending versions and effective parameters from that entry, and a replanning that adds a tier-4
+  image, new or a new version, resets it.
 - Project keys `Analysis_Recipes_Folder`, `Analysis_Images_Folder` and the container execution
   rules in the `AGENTS.md` template.
 - The Tech Stack of the `AGENTS.md` template declares, per language, with its version when the
@@ -71,11 +91,11 @@ documents alike, and the agents of every environment are generated from neutral 
   components; reports `BiocStyle::html_document` with knitr, DT and kableExtra. `linting` and
   `testing-unit` use the declared linter and test framework, otherwise those of their profiles,
   and the checks and setup tests of an analysis use only the declared test framework;
-  `selecting-container-images` requires the declared test framework and linter in each image, and
-  it and `planning-analysis` stop when a language has none; `planning-analysis` declares the
-  support packages of each image starting from the declared packages, with the package of the
-  report format in every report's image; and `writing-code` renders reports in the declared
-  format, otherwise `html_document`, always self-contained.
+  `selecting-container-images` requires the declared test framework and linter in each language
+  image, and `planning-analysis` stops when a language has none; `planning-analysis` declares the
+  support packages of each language starting from the declared packages, with the package of the
+  report format in the R image when there is a report; and `writing-code` renders reports in the
+  declared format, otherwise `html_document`, always self-contained.
 - Project key `Nextflow_Reference_Folder` for Nextflow projects, by default
   `{Project_Folder}/reference-data/<spec-slug-id>/`, read by `planning-specs`, which stops
   without it only when a component needs a reference implementation, `writing-code` and
@@ -149,14 +169,12 @@ documents alike, and the agents of every environment are generated from neutral 
 - `engineer` selects the container images while planning, with `selecting-container-images`, instead
   of `data-analyst`. It adds the registry entries of the images it selects, `coder` those of the
   tier-4 images it builds, and each entry gets a `Source` field; its Contents record the versions
-  installed in the image. Each image also provides the support packages, those that no methods step
-  names, that the implementation plan declares for its increments or the input checks, in Software
-  rows with `Effective parameters` `none`; a replanning re-resolves an image only on the user's
-  request; for a methods change, such as a version that the user fixes, since nothing else changes a
-  version; when it lacks a package, such as a support package, which the replanning declares, with
-  the script's error or `coder`'s report as evidence; or when the image file of an image built from
-  a recipe is lost; as a new image with a new ID, which replaces the old one everywhere in the plan.
-  The old image's registry entry and image check stay.
+  installed in the image. Each language image also provides the support packages, those that no
+  methods step names, that the implementation plan declares for its language, in Software rows
+  with `Effective parameters` `none`. A replanning plans a new version of an image also on the
+  user's request; the new version replaces the old one everywhere in the plan, and the old
+  version's registry entry and image check stay. A new version alone resets no completed
+  increment; `coder: full-validation` reruns them in it.
 - `selecting-container-images` records a BioContainers image, tier 2, always as
   `docker://quay.io/biocontainers/<conda-name>:<tag>`, also for Apptainer, with the tag's
   `manifest_digest` from the Quay API; it no longer uses the Singularity images of the Galaxy

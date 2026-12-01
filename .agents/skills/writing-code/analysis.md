@@ -76,10 +76,10 @@ The keywords "MUST", "MUST NOT", "SHOULD", etc. are to be interpreted as describ
 
 ## Input checks
 
-The input checks are written in the language of the implementation plan's Input checks section
-and run in its image. They read the configuration in `ANALYSIS_CONFIG`, defaulting to the
-resolved `{Analysis_Real_Config_file}`, and check every `INPUT_<NAME>` and `REF_<NAME>` key it
-sets, with the same code for synthetic and real inputs. They check:
+The input checks are written in the language of the implementation plan's Input checks section. They
+read the configuration in `ANALYSIS_CONFIG`, defaulting to the resolved
+`{Analysis_Real_Config_file}`, and check every `INPUT_<NAME>` and `REF_<NAME>` key it sets, with the
+same code for synthetic and real inputs. They check:
 
 - the Input data section of the methods document, as `{Agents_Folder}/references/analysis-inputs.md`
   defines it: that each Location exists, with the files of a folder's pattern; the format and its
@@ -108,9 +108,9 @@ Rules:
 
 Tests use real reference resources reduced to a subset and synthetic data instead of the user's
 data. The reference subset script and the synthetic data generator are tracked deterministic
-scripts, in the language of the Input checks section and run in its image, that create them in
-`{Analysis_Test_Inputs_Folder}` by applying the implementation plan's Test data rules exactly.
-They never read the user's `INPUT_<NAME>` data.
+scripts, in the language of the Input checks section, that create them in
+`{Analysis_Test_Inputs_Folder}` by applying the implementation plan's Test data rules exactly. They
+never read the user's `INPUT_<NAME>` data.
 
 - **Reference subset script**: derives each `REF_<NAME>` subset from the real resource at its
   Real value in the implementation plan's Configuration, read-only, or from the nf-core
@@ -126,36 +126,36 @@ They never read the user's `INPUT_<NAME>` data.
 
 The execution runner is `run-tests.sh` in `{Analysis_Test_Code_Folder}`, run as
 `run-tests.sh <mode> [NN]`. It runs on the host, because scripts run in different images, and may
-therefore drive several frameworks. For analysis, it replaces the session-level setup of the
-testing frameworks; no mode runs the image checks. It sets `ANALYSIS_TEST_MODE` for the checks
-to `synthetic` in the `increment` and `synthetic` modes and to `post-run` in the `post-run` mode,
-passes the environment variables of this section into each container, and makes the configured
-input paths visible in it, as the execution rules require.
+therefore drive several frameworks. It runs each script and check in the image that the rules
+for every phase of `{Agents_Folder}/references/phases/analysis.md` assign. For analysis, it
+replaces the session-level setup of the testing frameworks; no mode runs the image checks. It
+sets `ANALYSIS_TEST_MODE` for the checks to `synthetic` in the `increment` and `synthetic` modes
+and to `post-run` in the `post-run` mode, passes the environment variables of this section into
+each container, and makes the configured input paths visible in it, as the execution rules
+require.
 
-In the `increment` and `synthetic` modes, it sets `ANALYSIS_CONFIG` to the test configuration
-and `ANALYSIS_OUTPUT_ROOT` to `{Analysis_Test_Run_Folder}`. It runs each script and render
-script in its increment's image, stopping at the first failure, and records its exit status in
-`exit-status.tsv` in `{Analysis_Test_Run_Folder}`, a TSV with the header `script` and
-`exit_code` and one row per script, replacing the row of a script that it runs again. Just
-before and just after each render script, it writes the listing of every file in `RESULTS_DIR`
-and `FIGURES_DIR` of the test configuration, a TSV with the header `path` and `sha256` and one
-row per file, sorted by path, to `render-<NN>-before.tsv` and `render-<NN>-after.tsv` in
-`{Analysis_Test_Run_Folder}`, with the report increment's `NN`, replacing them on a rerun. It
-only records these files; the report checks compare them. Then it runs each increment's checks
-in that increment's image with its framework. The checks read the folders defined by the test
-configuration. Nothing is written to the versioned folders or to tracked files.
+In the `increment` and `synthetic` modes, it sets `ANALYSIS_CONFIG` to the test configuration and
+`ANALYSIS_OUTPUT_ROOT` to `{Analysis_Test_Run_Folder}`. It runs each script and render script,
+stopping at the first failure, and records its exit status in `exit-status.tsv` in
+`{Analysis_Test_Run_Folder}`, a TSV with the header `script` and `exit_code` and one row per script,
+replacing the row of a script that it runs again. Just before and just after each render script, it
+writes the listing of every file in `RESULTS_DIR` and `FIGURES_DIR` of the test configuration, a TSV
+with the header `path` and `sha256` and one row per file, sorted by path, to
+`render-<NN>-before.tsv` and `render-<NN>-after.tsv` in `{Analysis_Test_Run_Folder}`, with the
+report increment's `NN`, replacing them on a rerun. It only records these files; the report checks
+compare them. Then it runs each increment's checks with its framework. The checks read the folders
+defined by the test configuration. Nothing is written to the versioned folders or to tracked files.
 
 - `increment <NN>`: run only the scripts and render scripts of increment `NN`, then its checks,
-  reusing the earlier increments' outputs already in `{Analysis_Test_Run_Folder}`, which it does
-  not empty. For a `post-run` increment, it runs no script, and its checks skip.
-- `synthetic [NN]` (default): the full run from scratch. Run the setup tests in the image of the
-  input checks, then the input checks, and stop at the first failure. Then empty
-  `{Analysis_Test_Run_Folder}` and run the scripts and render scripts of the `synthetic`
-  increments in implementation plan order, up to increment `NN` when given, then their checks.
-- `setup`: run only the setup tests, in the image of the input checks.
-- `post-run`: no script is executed; the runner runs only the output checks, each increment's in
-  its image. They load the real configuration and read the version folders written by the user's
-  full run, read-only.
+  reusing the earlier increments' outputs already in `{Analysis_Test_Run_Folder}`, which it does not
+  empty. For a `post-run` increment, it runs no script, and its checks skip.
+- `synthetic [NN]` (default): the full run from scratch. Run the setup tests, then the input checks,
+  and stop at the first failure. Then empty `{Analysis_Test_Run_Folder}` and run the scripts and
+  render scripts of the `synthetic` increments in implementation plan order, up to increment `NN`
+  when given, then their checks.
+- `setup`: run only the setup tests.
+- `post-run`: no script is executed; the runner runs only the output checks. They load the real
+  configuration and read the version folders written by the user's full run, read-only.
 - `input-check`: run only the input checks, with `ANALYSIS_CONFIG` set to the resolved
   `{Analysis_Real_Config_file}`.
 
@@ -171,7 +171,7 @@ runs `13` to `16`.
 On every run, also with `[FROM [TO]]`, it runs these steps in order and stops at the first
 failure:
 
-1. Check that the image of the input checks and the image of every script it will run are
+1. Check that the images of the input checks and of every script it will run are
    available under the execution rules in `{Agents_file}`, for example that an image file exists.
    A missing image stops the run with a message that names its image ID and the
    `{Analysis_Images_file}` entry or the implementation plan's Images row that provides it.
@@ -179,7 +179,7 @@ failure:
    execution rules require. A failure stops the run with their messages and states that no script
    ran and that the inputs must be fixed first.
 3. Run every computation script and render script of the implementation plan in the range,
-   including `post-run` increments, in `NN` order, each in its increment's image under the
+   including `post-run` increments, in `NN` order, each in its image under the
    execution rules. Before each script, print one line with the script's `NN`, file name, and
    start time, and no other logging.
 

@@ -114,7 +114,7 @@ user's approval, a resumed coordinator runs the pending phases in plan order, ke
 
 Agents never compute on the real data.
 
-- Every script runs, inside its increment's image, on synthetic data with the format of the real
+- Every script runs, inside its image, on synthetic data with the format of the real
   data, made by a versioned generator with planted signal, and on deterministic subsets of the
   real reference resources.
 - The test support code is the test configuration, the execution runner `run-tests.sh`, the
@@ -149,44 +149,54 @@ check in its image:
 
 ## Container images
 
+- An analysis has one language image per language, such as R or Python, with the methods and support
+  packages of that language, the test framework and linter of the Tech Stack, and rmarkdown and
+  Pandoc in the R image for reports; every script, check and lint of that language runs in it, the
+  input checks included. Each command-line tool that a methods step runs, such as an aligner or
+  METAL, has a tool image with only that tool, and tools that one step uses together, such as `bwa`
+  piped into `samtools`, share one; a tool image runs only the Bash script of the increment that
+  calls its tools. That increment's checks are in R or Python, whichever `engineer` chooses so that
+  a support package of the language image reads the tools' output format, such as `Rsamtools` or
+  `pysam` for BAM. A Bash test image, with the Bash test framework and linter, such as bats and
+  shellcheck, runs the other Bash scripts, checks and lint.
+- The input checks, the synthetic data generator and the reference subset script are in R or
+  Python, with the support packages that read the input formats, and in Bash only when no format
+  needs a reader package.
 - Images come, in this order, from the project registry (`{Analysis_Images_file}`),
-  BioContainers, Seqera Containers, or a recipe (tier 4). `engineer` selects them while planning,
-  with selecting-container-images; without the Wave CLI, Seqera Containers images go to tier 4.
-  When the Tech Stack declares a language version, such as `R 4.4`, an image of any tier must
-  have that version of the language.
-- Each image also provides the support packages, such as for data handling, input and output, or
-  figures, that the plan declares for its increments or the input checks, starting from the packages
-  of the Tech Stack and, for reports, the package of the report format. A replanning re-resolves an
-  image only on the user's request; for a methods change, such as a version that the user fixes in
-  the document, since nothing else changes a version; when the image lacks a package, which the
-  replanning declares, with the script's error or `coder`'s report as evidence; or when the image
-  file of an image built from a recipe is lost. A re-resolved image is a new image, with a new ID,
-  that replaces the old one everywhere in the plan; the old image's registry entry and image check
-  stay.
-- The plan gives a tier-4 image only its requirements: its packages, without versions except
-  those that the methods document fixes, the test framework, the linter, and rmarkdown and Pandoc
-  for reports. Its Software rows keep `pending image-build` until the image is built.
+  BioContainers, Seqera Containers, or a recipe (tier 4): language images mostly from Seqera
+  Containers or a recipe, tool images mostly from BioContainers, Seqera Containers or the
+  registry. `engineer` selects them while planning, with selecting-container-images; without the
+  Wave CLI, Seqera Containers images go to tier 4. When the Tech Stack declares a language
+  version, such as `R 4.4`, the language image must have it.
+- Image IDs are `<language>-v<N>`, `bash-v<N>` for the Bash test image, or `<tool>-v<N>`, such as
+  `r-v1`, `metal-v1` or `bwa-samtools-v1`. A new version of an image gets the next `N` and a new
+  registry entry; a committed entry never changes.
+- The plan gives a tier-4 image only its requirements, without versions except those that the
+  methods document fixes. Its Software rows keep `pending image-build` until the image is built.
 - `coder` builds each tier-4 image in Setup, after `tester` writes its image check, which checks
-  that every package is present and that the versions the document fixes match. It starts from the
+  that every requirement is present and that the versions the document fixes match. It pins the
   latest stable release of the base image of the ecosystem, such as `rocker/r-ver` or `python`,
-  pinned by tag and digest, never a development, pre-release or floating tag; resolves the latest
-  stable package versions with the native package manager; pins them in the recipe, so that a
-  rebuild gives the same image; and records the installed versions in the registry entry. When the
-  image check then fails, the agent responsible retries, as
-  [agent-delegation](../.agents/skills/agent-delegation/SKILL.md#failure-routing) details; a
-  committed registry entry is never changed. `engineer: software-versions` then fills the pending
-  versions and effective parameters from that entry, and a replanning that adds a tier-4 image, also
-  by re-resolving one, runs it again.
+  and the latest stable package versions in the recipe, so that a rebuild gives the same image,
+  and records the installed versions in the registry entry, from which
+  `engineer: software-versions` fills the plan's pending versions and effective parameters. The
+  native package manager resolves compatible versions and dependencies; when it finds no
+  combination with the versions that the methods document fixes, the build stops for the user,
+  who decides whether to split the image. A failed image check after the build is retried as
+  [agent-delegation](../.agents/skills/agent-delegation/SKILL.md#failure-routing) details.
 - An image check runs only while its image is built; once it passes, the image is assumed correct,
   and no agent, `run-tests.sh` or `run-analysis.sh` runs it again. It stays in the repository as the
-  record of the image's requirements. When an image later lacks a package, the script's error or
-  `coder`'s report goes to a replanning, which replaces the image with a new one; when a script
-  fails because of an incompatible version of a package, in an image of any tier, the user fixes the
-  version in the methods document, a methods change under its revision rules, and the replanning
-  that follows re-resolves the image. A lost image file built from a recipe also goes to a
-  replanning, which plans a new tier-4 image with a new ID, registry entry, image check and build,
-  and runs `engineer: software-versions` again. An unavailable registry image of tiers 1 to 3 stops
-  for the user, without replanning: the user pulls it again by its digest.
+  record of the image's requirements.
+- When an image lacks a package, the script's error or `coder`'s report goes to a replanning,
+  which declares the package and plans a new version of the image, such as `r-v2` after `r-v1`,
+  that every increment of its language or tool then uses, with its versions in the Software table.
+  A replanning also plans a new version when the user asks, when the user fixes a new version of a
+  package in the methods document, a methods change under its revision rules, for example after a
+  script fails on an incompatible version, and when an image file built from a recipe is lost,
+  which it replaces with a new tier-4 version, so that `engineer: software-versions` runs again,
+  as for every added tier-4 image, new or a new version. A new version alone resets no completed
+  increment: `coder: full-validation` reruns them in it, and only an increment whose own packages,
+  methods or tool image change is implemented again. An unavailable registry image of tiers 1 to
+  3 stops for the user, without replanning: the user pulls it again by its digest.
 - Recipes are versioned in `{Analysis_Recipes_Folder}`; built images are not.
 
 ## Versions and revisions
