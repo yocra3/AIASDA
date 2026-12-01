@@ -7,11 +7,14 @@ repository and is not installed in projects; a project records its own changes i
 
 Versions follow semantic versioning. The installed version is in `.agents/VERSION`.
 
-## Unreleased
+## 1.0.0 - 2026-12-01
 
 Restructuring of the analysis workflow and of agent generation: an analysis is approved as a
 readable methods document, one implementation workflow executes specifications and methods
-documents alike, and the agents of every environment are generated from neutral sources.
+documents alike, and the agents of every environment are generated from neutral sources. The
+repository is renamed AIASDA (AI Agents for Scientific Data Analysis), and the documentation is
+rewritten for the user, who sees what the workflow does and decides; the agent rules stay in
+`.agents/`.
 
 ### Added
 
