@@ -284,7 +284,7 @@ def main():
               "your version with `git checkout -- <file>`.")
     if manifest is None:
         print("Next: generate AGENTS.md with the project-bootstrap skill and add a CLAUDE.md "
-              "(see README.md).")
+              "(see docs/installation.md).")
 
 
 if __name__ == "__main__":

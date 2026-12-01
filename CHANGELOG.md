@@ -1,8 +1,9 @@
 # Changelog
 
-Changelog of AI_agents, the agent framework: every change to this repository and the upgrade
-notes for the projects that install it. It is read in this repository and is not installed in
-projects; a project records its own changes in its own root `CHANGELOG.md`.
+Changelog of AIASDA (AI Agents for Scientific Data Analysis), the agent framework: every change
+to this repository and the upgrade notes for the projects that install it. It is read in this
+repository and is not installed in projects; a project records its own changes in its own root
+`CHANGELOG.md`.
 
 Versions follow semantic versioning. The installed version is in `.agents/VERSION`.
 
@@ -142,11 +143,12 @@ documents alike, and the agents of every environment are generated from neutral 
   generated catalog shows each agent's profile and skills.
 - Reference `.agents/references/framework-principles.md` and skill `maintaining-framework`, which
   `craftsman` follows for every framework change.
-- Repository-only files, not installed in projects: `docs/programming-workflow.md` and
-  `docs/analysis-workflow.md`, the detailed workflow documentation; `docs/catalog.md`, the
-  generated catalog of agents, skills, templates, and references; `eval/README.md`, the design of
-  an evaluation kit, not yet implemented; and `AGENTS.md`, with `CLAUDE.md` importing it, the
-  instructions for agents that work on this repository.
+- Repository-only files, not installed in projects: `docs/analysis-workflow.md`,
+  `docs/programming-workflow.md`, `docs/installation.md` and `docs/maintaining.md`, the
+  documentation of the workflows, installation and maintenance;
+  `docs/catalog.md`, the generated catalog of agents, skills, templates, and references;
+  `eval/README.md`, the design of an evaluation kit, not yet implemented; and `AGENTS.md`, with
+  `CLAUDE.md` importing it, the instructions for agents that work on this repository.
 
 ### Changed
 
@@ -249,7 +251,7 @@ documents alike, and the agents of every environment are generated from neutral 
   checkboxes; an update keeps the ID of every existing criterion and never reuses a removed one,
   `validating-contracts` blocks a criterion without an ID or with a shared one, and the plan's
   Acceptance criteria coverage and Removed entries cite them.
-- The changelog moves from `.agents/CHANGELOG.md` to the root `CHANGELOG.md` of AI_agents and is
+- The changelog moves from `.agents/CHANGELOG.md` to the root `CHANGELOG.md` of AIASDA and is
   no longer installed in projects.
 - Specification plans also get a Removed section, with `tester: remove-tests` and
   `coder: remove-code`, and a Finalization section with `coder: full-validation` and
@@ -369,10 +371,19 @@ documents alike, and the agents of every environment are generated from neutral 
 - `dev-ops: code-documentation` documents only the computation and render scripts, shared
   functions, report sources and `run-analysis.sh` of an analysis, never its test support code or
   tests.
-- `README.md` keeps the rules common to both workflows and, for each workflow, a summary and a
-  simplified figure of the steps that the user sees; the detailed workflow documentation and
-  figures move to `docs/`. Its new Requirements section lists
-  the framework's external tools, who uses each, when it is needed and what happens without it.
+- The repository is renamed AIASDA, AI Agents for Scientific Data Analysis, from AI_agents.
+- The documentation is written for the user: it describes what the user sees, does and decides,
+  and no longer restates agent-facing rules, such as phases, delegation, commits or test modes,
+  which `.agents/` holds; framework principle 7 fixes this audience and structure. `README.md`
+  becomes a short overview centered on the analysis workflow, with its rationale, the rules
+  common to both workflows that the user must know, a summary figure of the steps that the user
+  sees, a paragraph on the programming workflow, and a quick start. The requirements,
+  installation, updating and project setup move to `docs/installation.md`, whose requirements
+  table lists the framework's external tools, who uses each, when it is needed and what happens
+  without it; and the repository layout, the included profiles and how agents and skills are
+  changed to `docs/maintaining.md`, the only document for maintainers.
+  `docs/analysis-workflow.md` and `docs/programming-workflow.md` describe the steps that the user
+  sees in each workflow, with its detailed figure.
 - Skill `coding-spec` is renamed `writing-code`, with the same conventions, and its folder
   `nextflow_guidelines/` is renamed `nextflow-guidelines/`. `planning-specs/test_data.md` is
   renamed `test-data.md`, and `testing-unit/references/nf-core/testing_modules.md` and

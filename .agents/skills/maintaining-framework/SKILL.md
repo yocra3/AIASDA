@@ -45,7 +45,7 @@ repository does not provide enough evidence for a proposal.
   ```
 
   It writes `.claude/agents/<name>.md` and `.codex/agents/<name>.toml` from each source, with the
-  name each environment expects, and `docs/catalog.md` only in the AI_agents repository, where the
+  name each environment expects, and `docs/catalog.md` only in the AIASDA repository, where the
   catalog exists, or with `--catalog`; the catalog, like `docs/`, is not installed. It lists,
   and never changes, agent files without a source, such as a project's own agents. It rejects a
   source whose `skills` differ from its Skills section or whose `profile` is not in the table.
@@ -100,14 +100,26 @@ entry to the delegate, complete on its own, in this format:
 
 - After moving, renaming, or removing content, search the repository for its old names, paths,
   and section titles, and fix every dangling reference.
-- In the AI_agents repository only, where the framework is developed, update, where they
-  describe what changed: the Unreleased section of the repository's root `CHANGELOG.md`, which
-  is not installed in projects, rewriting any entry that the change supersedes so that it states
-  the net change from the last released version; `README.md`, whose figure of each workflow is a
-  user-facing summary; and `docs/programming-workflow.md` and `docs/analysis-workflow.md`, which
-  hold the detailed figure of each flow. In a project that installs the framework, skip this
-  step: these documents describe the framework and change only upstream.
-- In the AI_agents repository, regenerating the agents also regenerates `docs/catalog.md` from
+- In the AIASDA repository only, where the framework is developed, update the Unreleased section
+  of the repository's root `CHANGELOG.md`, which is not installed in projects, rewriting any
+  entry that the change supersedes so that it states the net change from the last released
+  version. Update the documentation only where the change alters what the user sees, does, or
+  decides; a change to an agent-facing rule that the user does not experience leaves it as it
+  is. The documentation describes only that experience and never copies rules from
+  `{Agents_Folder}/`:
+  - `README.md`: what AIASDA is, its rationale, the rules common to both workflows that the user
+    must know, in its Workflows section, the analysis workflow's summary and only figure, a short
+    paragraph on the programming workflow, the quick start, the short requirements, and the list
+    of documents.
+  - `docs/analysis-workflow.md` and `docs/programming-workflow.md`: the steps that the user sees
+    in each workflow, with its detailed figure.
+  - `docs/installation.md`: the requirements, installation and update, and project setup.
+  - `docs/maintaining.md`, the only document for maintainers: the repository layout and how the
+    framework is changed.
+
+  In a project that installs the framework, skip this step: these documents describe the
+  framework and change only upstream.
+- In the AIASDA repository, regenerating the agents also regenerates `docs/catalog.md` from
   the agent and skill descriptions and the first sentence of each template and reference; keep
   that sentence a description of the file.
 

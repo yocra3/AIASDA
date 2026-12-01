@@ -24,11 +24,17 @@ procedures that apply them.
    frontmatter of its source.
 6. **`{Agents_file}` is brief.** The `AGENTS.md` template holds its content, the blueprint the
    values and defaults, and the project-bootstrap skill when to include each part.
-7. **Documentation follows every change.** In the AI_agents repository only, each change updates
-   the CHANGELOG's Unreleased section, `README.md`, and the workflow documents in `docs/` where
-   they describe what changed. The detailed figure of each workflow lives in its document in
-   `docs/`, and a change to a flow updates it. The figure of each workflow in `README.md` is a
-   user-facing summary, which changes only when the steps that the user sees change.
+7. **Documentation is for the user and follows every change.** In the AIASDA repository only,
+   `README.md` and `docs/` describe, briefly, what the user sees, does, and decides. They never
+   restate agent-facing rules, such as phases, delegation, commits, retries, internal file
+   formats, image tiers, or test modes, which live only in `{Agents_Folder}/`; a document may
+   summarize a behavior that the user experiences, without its mechanics. `README.md` gives the
+   overview, the rules of both workflows that the user must know, and the analysis workflow's
+   summary figure; each workflow's document in `docs/` gives the steps that the user sees and the
+   detailed figure; `docs/maintaining.md` is the only document for maintainers. Each change
+   updates the CHANGELOG's Unreleased section and, only where it changes what the user sees,
+   does, or decides, these documents; the README figure changes only when the steps that the
+   user sees change.
 8. **The CHANGELOG starts from the last release.** Every entry of the CHANGELOG's Unreleased
    section, the upgrade notes included, describes the net change from the last released version,
    never an intermediate state of the unreleased cycle. A change made and then reverted or
