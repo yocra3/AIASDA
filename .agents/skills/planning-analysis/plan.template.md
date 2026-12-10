@@ -185,6 +185,9 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 - One row per `INPUT_<NAME>` and `REF_<NAME>` key of Input data, with the same key and its
   Location as Real value. Test values point to the synthetic inputs and reference subsets in
   `{Analysis_Test_Inputs_Folder}`.
+- A reference resource shipped in a software package has no row and no reference subset: the
+  scripts and tests load it from the package, a package of each increment that uses it, at the
+  version that Input data fixes.
 - One row per global parameter of the methods document, with its value as Real value. The Test
   value equals the Real value unless the synthetic data require another one; then Test value
   states why.
@@ -213,9 +216,9 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 - Planted signal: enough signal that no `synthetic` step produces empty outputs, for example a
   set of features with a large difference between the levels of each comparison. It is not a
   scientific decision: tests never check values.
-- Reference subsets: one rule per `REF_<NAME>` key that derives a small, deterministic subset of
-  the real resource at its Location, such as one chromosome, or the nf-core test-datasets of that
-  resource when they exist.
+- Reference subsets: one rule per `REF_<NAME>` key of Configuration that derives a small,
+  deterministic subset of the real resource at its Location, such as one chromosome, or the
+  nf-core test-datasets of that resource when they exist.
 
 ## Seeds
 
@@ -262,8 +265,9 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 
 ## Expected outputs and acceptance criteria
 
-- Expected outputs list only the analysis's own outputs, never provenance files. `RESULTS_DIR`,
-  `FIGURES_DIR`, and `REPORTS_DIR` resolve to the methods version's
+- Expected outputs list only the analysis's own outputs, never provenance files. An increment
+  whose methods step queries a remote service has an output with the date of the query.
+  `RESULTS_DIR`, `FIGURES_DIR`, and `REPORTS_DIR` resolve to the methods version's
   `{Analysis_Results_Version_Folder}`, `{Analysis_Figures_Version_Folder}`, and
   `{Analysis_Reports_Version_Folder}`.
 - Acceptance criteria are formal only: file existence, format, column names and types, row

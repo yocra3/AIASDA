@@ -74,7 +74,8 @@ elements of the step.>
 - Software versions are optional. Cite the method without a version unless the user fixes one,
   and then write it with the tool, for example `DESeq2::DESeq` (DESeq2 1.42.0). Otherwise
   `engineer` resolves the version when planning. Revising the document never updates a version;
-  the user updates one only by fixing it here, with its row in the version control table.
+  the user updates one only by fixing it here, with its row in the version control table. The
+  exception is a package that ships a reference resource, whose version Input data fixes.
 - Never anticipate results or state expected values.
 - Write the document concisely; explanations, alternatives, and their consequences stay in the
   conversation with `data-analyst`.
@@ -102,6 +103,10 @@ elements of the step.>
   | Uses non-default values | Each of them, with its exact value. |
 
 - A step that uses a global parameter names it instead of repeating its value.
+- A step may query a remote service at run time, such as UCSC tables, and names the service and
+  what it queries. Warn the user that such a query is not reproducible, because the service may
+  change; it normally serves annotation or visualization. The implementation records the date of
+  the query and the version of the package used.
 
 ## Results to report
 
@@ -143,8 +148,8 @@ revision after an approval sets `Status` back to `Draft`.
   the document's current `Version`. Wording corrections that do not change content take no row.
 - A change to how results are computed requires a new `Version`: removing a methods step;
   modifying an existing step's tool, parameters, filters, model, or correction; changing a global
-  parameter that a step uses; changing Design or Input data; or adding a step whose output an
-  existing step uses.
+  parameter that a step uses; changing Design or Input data, including the content of a
+  reference resource; or adding a step whose output an existing step uses.
 - Only these changes fit within a version: new steps at the end of the execution order whose
   output no existing step uses, changes to Results to report, references, and wording
   corrections. The implementation numbers its scripts in execution order, and the user may

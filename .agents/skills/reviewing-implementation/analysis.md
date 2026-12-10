@@ -21,9 +21,9 @@ increment; the shared functions in `{Analysis_Shared_Functions_file}`; and `run-
   what each table or figure shows and which file or methods step produced it.
 - Check that each table, file, and figure that a computation script or a report produces is one
   that the implementation plan declares, in Expected outputs or in the report's entry in Reports.
-- Check that `run-analysis.sh` checks every image it uses and runs the input checks before the
-  first script, then runs every increment's computation and render scripts in `NN` order, each in
-  its image.
+- Check that `run-analysis.sh` checks every image it uses, downloads and records or compares the
+  reference resources, and runs the input checks before the first script, then runs every
+  increment's computation and render scripts in `NN` order, each in its image.
 - Do not review result values.
 
 ## Classification

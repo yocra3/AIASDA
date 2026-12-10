@@ -68,6 +68,7 @@ Each failed check is blocking:
    direction.
 3. Every step uses defined inputs: each input is an `INPUT_<NAME>` or `REF_<NAME>` key defined
    in Input data, or the output of an earlier step. A first step that names no input has none.
+   A remote query that a step states is not an input.
 4. Every design variable, meaning the variable that defines the groups, each covariate, and each
    variable of a model formula, is marked as a design variable in Input data, and every level
    that Design or Methods names is one of its levels. Check this against the document only.

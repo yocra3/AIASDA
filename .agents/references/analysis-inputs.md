@@ -41,8 +41,9 @@ inputs.
 - **Format**: ...
 - **Structure**: ...
 - **Constraints**: ...
-- **Version**: <release or version of the resource>
-- **Source**: <provider and download URL>
+- **URL**: <URL of the file, in URL mode only>
+- **Version**: <release or version of the resource, optional; required for a software package>
+- **Source**: <provider, optional>
 - **Assembly**: <genome assembly, when the resource is tied to one>
 
 ### Relations between inputs
@@ -56,11 +57,26 @@ inputs.
 | --- | --- |
 | Key | `INPUT_<NAME>` for the user's data, `REF_<NAME>` for a reference resource such as a genome, an annotation, or a public database. `<NAME>` uses upper-case letters, digits, and underscores, and is unique in the document. |
 | Content | One sentence that states what the data are, with their biological meaning. |
-| Location | The exact path of one file or one folder, never a list. Absolute paths and paths relative to the repository root, where scripts run, are accepted; agents prefer relative paths when they write one. A small fixed set of distinct files is one input per file. For a folder, give the relative pattern of the files read, for example `<sample>/quant.sf`, and what is ignored. |
+| Location | The exact path of one file or one folder, never a list. Absolute paths and paths relative to the repository root, where scripts run, are accepted; agents prefer relative paths when they write one. A small fixed set of distinct files is one input per file. For a folder, give the relative pattern of the files read, for example `<sample>/quant.sf`, and what is ignored. For a reference resource, as its mode below states. |
 | Format | One format from the list below, or a new one as the principles say, with its compression, for example `TSV, gzip`, `VCF, bgzip`, or `BAM`. |
 | Structure | The items of the format's family, below, or of its description. |
 | Constraints | Constraints from the vocabulary below for each used column or field. Missing values are always declared. |
-| Version, Source, Assembly | Reference resources only. Reference resources are real files that the user provides by path; only the user's data are replaced by synthetic data in tests. |
+| URL, Version, Source, Assembly | Reference resources only, as their modes below state. Version and Source are optional. |
+
+## Reference resources
+
+A reference resource is real data, never replaced by synthetic data in tests, in one of these
+modes:
+
+- **Local file**, recommended: the user downloads it beforehand and gives its Location.
+- **URL**: URL gives the file, which the implementation downloads to its Location.
+- **Software package**: data shipped inside a package, such as an annotation package, with
+  Format software package. Location names the package and the object used, and Version the
+  package version, fixed in the document.
+
+The implementation records the md5 of each file used and detects a changed file, which needs a
+new `Version` of the document. A query to a remote service at run time is not an input: the
+methods step that makes it states it.
 
 ## Formats and their structure
 
@@ -69,7 +85,7 @@ inputs.
 | Tables | TSV, CSV | Whether there is a header; what one row represents; the key column; each used column with its type and meaning. |
 | Matrices | MTX; TSV or CSV whose cells all hold one kind of value, such as a count matrix | What rows and columns are, each with its identifier pattern; the type of the values. |
 | Genomic formats | VCF, BCF, BAM, CRAM, FASTQ, FASTA, GTF, GFF3, BED, UCSC chain | Only the specific features the analysis uses, as the user knows them: assembly, or the source and target assemblies of a UCSC chain, `chr` prefix on chromosome names, single-end or paired-end, sorted and indexed, and the INFO or FORMAT fields used. |
-| Object containers | RDS, RData, h5ad | For each object used: its name, when the container holds several; its class; and its content used: a table with the Tables items, as a TSV; a Bioconductor object, such as a SummarizedExperiment, with the `colData` or `rowData` columns used. |
+| Object containers | RDS, RData, h5ad, software package | For each object used: its name, when the container holds several; its class; and its content used: a table with the Tables items, as a TSV; a Bioconductor object, such as a SummarizedExperiment, with the `colData` or `rowData` columns used. |
 
 ## Vocabulary
 
@@ -155,7 +171,7 @@ checks verify that every listed path exists and that every listed file meets its
 - **Structure**: `chr` prefix on chromosome names; attributes `gene_id` and `gene_type` used.
 - **Constraints**: `gene_id` ID pattern `^ENSG[0-9]{11}\.[0-9]+$`; missing values not allowed.
 - **Version**: GENCODE release 44
-- **Source**: https://www.gencodegenes.org/human/release_44.html
+- **Source**: GENCODE
 - **Assembly**: GRCh38
 
 ### Relations between inputs
@@ -179,7 +195,8 @@ The section is complete when all of these hold:
 6. Missing values are declared for every used column, field, or matrix value.
 7. Every design variable has its levels, its reference level, and the minimum number of replicates
    per level, or, when its levels identify people, its ID pattern and number of levels.
-8. Every reference resource has Version and Source, and Assembly when it is tied to one.
+8. Every reference resource tied to one assembly has Assembly, a UCSC chain states its source and
+   target assemblies in Structure, and a software package resource has its Version.
 9. Every pair of inputs whose identifiers the analysis matches has a relation, from the vocabulary
    or a new one with its description.
 10. The section records nothing the principles above forbid and has no pending values, such as

@@ -38,7 +38,7 @@ implementation plan, including `<agent>: validation-fix`.
   functionally, stop and report it; the change needs an `engineer: replanning`.
 - Read or run nothing on the user's real `INPUT_<NAME>` data, except as
   `tester: real-input-check` defines. As an exception, the reference subset script may read the
-  `REF_<NAME>` resources at their Location, read-only.
+  `REF_<NAME>` resources at their Location, read-only, and download those with a URL there.
 
 ## `coder: renumber`
 

@@ -79,9 +79,9 @@ Exploration leaves a draft. Always ask the user for:
 
 ## Reference resources
 
-Reference resources are real files that the user provides by path. When the user does not have
-one, name the exact file needed and where to download it; downloading and placing it are the
-user's.
+Use the modes of the reference. When the user does not have a file, name the exact file needed
+and where to download it, and recommend the local file mode; downloading and placing it are the
+user's, or the implementation's in the URL mode.
 
 # Completeness check
 

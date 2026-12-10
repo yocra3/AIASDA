@@ -87,7 +87,7 @@ same code for synthetic and real inputs. They check:
   field, missing values included; each design variable's levels, reference level, and minimum
   replicates per level, or its ID pattern and number of levels when its levels identify people;
   the relations between inputs; and, for each reference resource, its version and assembly when
-  its format's headers carry them;
+  Input data gives them and its format's headers carry them;
 - manifests: every listed path exists and every listed file meets its declared format;
 - every technical requirement in the implementation plan's Input checks section.
 
@@ -113,8 +113,9 @@ scripts, in the language of the Input checks section, that create them in
 never read the user's `INPUT_<NAME>` data.
 
 - **Reference subset script**: derives each `REF_<NAME>` subset from the real resource at its
-  Real value in the implementation plan's Configuration, read-only, or from the nf-core
-  test-datasets that its Source names, and keeps the resource's headers.
+  Real value in the implementation plan's Configuration, read-only, first downloading it from
+  its URL in Input data when it has one and is absent, or from the nf-core test-datasets path of
+  its Test data row, and keeps the resource's headers.
 - **Synthetic data generator**: writes each `INPUT_<NAME>` with the format, compression, and
   structure of Input data, the generation rule and planted signal of the implementation plan,
   identifiers taken from the reference subsets, every design level with at least its minimum
@@ -175,10 +176,16 @@ failure:
    available under the execution rules in `{Agents_file}`, for example that an image file exists.
    A missing image stops the run with a message that names its image ID and the
    `{Analysis_Images_file}` entry or the implementation plan's Images row that provides it.
-2. Run the input checks in their image, making the configured input paths visible in it as the
+2. Download each `REF_<NAME>` resource that has a URL in Input data and is absent from its
+   configured path. Compute the md5 of each file of every `REF_<NAME>` key of the real
+   configuration. When `reference-md5.tsv` is absent from the root of `RESULTS_DIR`, write them
+   to it, as a TSV with the header `key`, `file`, and `md5` and one row per file; otherwise
+   compare them with it, and stop on any difference with a message that names the key and states
+   that a changed reference resource needs a new `Version` of the methods document.
+3. Run the input checks in their image, making the configured input paths visible in it as the
    execution rules require. A failure stops the run with their messages and states that no script
    ran and that the inputs must be fixed first.
-3. Run every computation script and render script of the implementation plan in the range,
+4. Run every computation script and render script of the implementation plan in the range,
    including `post-run` increments, in `NN` order, each in its image under the
    execution rules. Before each script, print one line with the script's `NN`, file name, and
    start time, and no other logging.

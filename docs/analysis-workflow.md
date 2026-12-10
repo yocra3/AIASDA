@@ -116,7 +116,8 @@ new version of the image is planned, such as `r-v2` after `r-v1`.
   first checks that the images it needs are available and runs the input checks; then it runs
   every computation and render script in the range, `post-run` increments included, in `NN`
   order, each in its image. Without arguments it runs everything; `FROM` and `TO` are inclusive
-  `NN` bounds.
+  `NN` bounds. A changed reference resource stops the run and needs a new version of the methods
+  document.
 - Its outputs go to the version folders of the Analysis layout.
 - After the full run, the user runs `run-tests.sh post-run`; the coordinator reports these
   pending checks and their commands.

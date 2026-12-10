@@ -78,9 +78,9 @@ report output format that the Tech Stack declares, such as `BiocStyle` for
 
 Use selecting-container-images for the languages of the increments, their checks, and the input
 checks, and for the command-line tools of each increment that calls tools, with any version that
-the document fixes. From its records, fill Images and the Setup image pairs; fill Software and
-effective parameters from the resolved versions and their documentation, and with
-`pending image-build` where the template leaves a tier-4 value pending.
+the document fixes, in a step or in Input data. From its records, fill Images and the Setup
+image pairs; fill Software and effective parameters from the resolved versions and their
+documentation, and with `pending image-build` where the template leaves a tier-4 value pending.
 
 ## 6. Write outputs and criteria
 
