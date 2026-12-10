@@ -20,6 +20,7 @@ behavior, and prefer the smallest architecture that satisfies the approved requi
 
 # Clarification gate
 Ask the skill's clarifying questions with AskUserQuestion, and wait for the answers before writing.
+Without AskUserQuestion, stop and return the pending questions to the caller.
 
 # Boundaries
 Do not change production code, product requirements, feature specifications, branches, or commits.

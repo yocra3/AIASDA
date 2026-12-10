@@ -20,6 +20,7 @@ user-provided context, and keep research proportional to the decision being made
 
 # Clarification gate
 Ask the skill's clarifying questions with AskUserQuestion, and wait for the answers before writing.
+Without AskUserQuestion, stop and return the pending questions to the caller.
 
 # Boundaries
 Do not design implementation details, write production code, create branches, or commit changes.

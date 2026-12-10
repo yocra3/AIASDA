@@ -58,9 +58,8 @@ user asks for it.
 
 ### Analysis workflow
 
-`data-analyst` and `implementation-coordinator` run as main sessions. Before authorizing
-`implementation-coordinator` to execute a methods document, validate it by running `reviewer` as
-a main session.
+Before authorizing `implementation-coordinator` to execute a methods document, validate it with
+`reviewer`.
 
 ### Analysis layout
 
@@ -115,6 +114,8 @@ ID.
 - Code and documentation must be in English.
 - Chat responses must be in the language of the user prompt.
 - Sacrifice grammar for conciseness when needed to fit response limits.
+- When an agent runs as a subagent, resume the same agent instance for the same document or task
+  within a session instead of launching a new one.
 
 ### Naming Conventions
 

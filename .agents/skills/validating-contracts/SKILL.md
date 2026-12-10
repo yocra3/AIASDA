@@ -71,8 +71,9 @@ Each failed check is blocking:
 4. Every design variable, meaning the variable that defines the groups, each covariate, and each
    variable of a model formula, is marked as a design variable in Input data, and every level
    that Design or Methods names is one of its levels. Check this against the document only.
-5. No value is pending: no `TBD`, `?`, unfilled template placeholder, parameter named without
-   its value, or global parameter that a step names and the Global parameters table lacks.
+5. No value is pending: no `[Pending Pn]` marker, `TBD`, `?`, unfilled template placeholder,
+   parameter named without its value, or global parameter that a step names and the Global
+   parameters table lacks.
 6. No result is anticipated: no expected values, expected directions of effects, or conclusions.
 7. Input data meets every completeness criterion of `analysis-inputs.md`. Report each unmet
    criterion with its number and the input key.
@@ -124,7 +125,8 @@ Blocking:
   ID that two criteria share.
 - A user story that no acceptance criterion covers.
 - Acceptance criteria that contradict each other or the Solution Overview.
-- A pending value: `TBD`, `?`, or an unfilled template placeholder such as `{...}`.
+- A pending value: a `[Pending Pn]` marker, `TBD`, `?`, or an unfilled template placeholder such
+  as `{...}`.
 
 Non-blocking:
 

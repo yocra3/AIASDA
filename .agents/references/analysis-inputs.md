@@ -179,6 +179,7 @@ The section is complete when all of these hold:
 8. Every reference resource has Version and Source, and Assembly when it is tied to one.
 9. Every pair of inputs whose identifiers the analysis matches has a relation from the vocabulary.
 10. The section records nothing the principles above forbid and has no pending values, such as
-    `TBD`, `?`, or unfilled placeholders.
+    `TBD`, `?`, unfilled placeholders, or the `[Pending Pn]` markers that the methods template
+    allows at `Draft`.
 11. Every path column of a manifest states the format and compression of the files it points to,
     the structure items of that format's family, and its ID pattern.

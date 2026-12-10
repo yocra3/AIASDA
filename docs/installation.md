@@ -81,9 +81,10 @@ briefing and the changelog, and asks for what it cannot resolve:
 Then complete by hand what `project-bootstrap` does not do:
 
 1. Add a `CLAUDE.md` that imports `AGENTS.md` with `@AGENTS.md`, plus the Claude Code note that
-   skills are shared through `.claude/skills`. Run user-facing roles as the main session with
-   `claude --agent <name>`; this includes `product-owner`, `data-analyst`,
-   `implementation-coordinator`, and `reviewer` for the manual contract validation.
+   skills are shared through `.claude/skills`. Run user-facing roles, `analyst`, `architect`,
+   `product-owner`, `data-analyst`, `implementation-coordinator`, and `reviewer` for the manual
+   contract validation, as the main session with `claude --agent <name>` or as subagents from the
+   chat.
 2. Create the folders that `AGENTS.md` declares.
 3. Add to `.gitignore` the rendered reports, results, figures, test inputs, built images and test
    run outputs (the `results/` folder of each analysis's tests with the default layout), and, in

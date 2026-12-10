@@ -9,12 +9,13 @@ input data, the global parameters, the references, and a version control table.
 
 ## Sequence
 
-1. `data-analyst` writes the methods document with the user, as a main session, and leaves it at
-   `Draft`. It proposes each decision and explains it in plain language, and can search the
+1. `data-analyst` writes the methods document with the user and leaves it at `Draft`, where
+   `[Pending P1]`, `[Pending P2]`, ... mark the decisions still open. It proposes each decision
+   and explains it in plain language, and can search the
    [ToolUniverse](https://github.com/mims-harvard/ToolUniverse) catalog when the project declares
    `ToolUniverse_CLI` in `AGENTS.md`.
-2. Recommended: the user validates it by running `reviewer` as the main session, and revises it
-   with `data-analyst` until no blocking finding remains.
+2. Recommended: the user validates it with `reviewer`, and revises it with `data-analyst` until
+   no blocking finding remains.
 3. The user explicitly authorizes `implementation-coordinator` to execute the named methods
    document. The coordinator delegates `reviewer: contract-validation` on the current branch.
    With blocking findings, the document stays at `Draft`, no branch is created, and the findings

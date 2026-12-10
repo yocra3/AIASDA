@@ -12,9 +12,10 @@ and testable acceptance criteria in EARS format. It can start from a Product Req
 1. Optionally, `analyst` writes the project's PRD and `architect` its ADD. Both describe the
    whole project.
 2. `product-owner` writes one specification per work item, with testable acceptance criteria in
-   EARS format, and leaves it at `Draft`.
-3. Recommended: the user validates it by running `reviewer` as the main session, and revises it
-   with `product-owner` until no blocking finding remains.
+   EARS format, and leaves it at `Draft`, where `[Pending P1]`, `[Pending P2]`, ... mark the
+   decisions still open.
+3. Recommended: the user validates it with `reviewer`, and revises it with `product-owner` until
+   no blocking finding remains.
 4. The user explicitly authorizes `implementation-coordinator` to execute the named
    specification. The coordinator delegates `reviewer: contract-validation` on the current
    branch. With blocking findings, the specification stays at `Draft`, no branch is created, and

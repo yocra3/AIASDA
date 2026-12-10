@@ -123,7 +123,9 @@ document is authorized.
 ## Status
 
 Allowed status flow: `Draft -> Approved -> Planned -> Coded -> Verified -> Released`. The document
-stays at `Draft` while it is written or revised. The approval commit,
+stays at `Draft` while it is written or revised. While it is at `Draft`, write each pending
+decision where it applies as `[Pending P1] <the decision pending>`, `[Pending P2]`, and so on;
+these markers are the only pending values allowed. The approval commit,
 `docs(<analysis-id>): approve methods vN`, records that the user authorized this exact document. A
 revision after an approval sets `Status` back to `Draft`.
 
@@ -155,6 +157,7 @@ revision after an approval sets `Status` back to `Draft`.
 
 Before the user authorizes the document, check that:
 
+- no `[Pending Pn]` marker remains;
 - every methods step states the required elements that its functions call for;
 - the Input data section meets the completeness criteria of
   `{Agents_Folder}/references/analysis-inputs.md`;

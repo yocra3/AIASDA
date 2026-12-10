@@ -4,7 +4,9 @@
 - **Status**: Draft
 
 Allowed status flow: Draft -> Approved -> Planned -> Coded -> Verified -> Released. A requested
-revision of the same work reopens this file at Draft.
+revision of the same work reopens this file at Draft. While at Draft, each pending decision is
+written where it applies as `[Pending P1] <the decision pending>`, `[Pending P2]`, and so on;
+none may remain when the user authorizes the specification.
 
 ## Problem Description
 
