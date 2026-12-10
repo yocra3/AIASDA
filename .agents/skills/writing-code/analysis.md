@@ -83,7 +83,7 @@ same code for synthetic and real inputs. They check:
 
 - the Input data section of the methods document, as `{Agents_Folder}/references/analysis-inputs.md`
   defines it: that each Location exists, with the files of a folder's pattern; the format and its
-  compression; the structure of the format's family; every constraint of each used column or
+  compression; the structure that Input data describes; every constraint of each used column or
   field, missing values included; each design variable's levels, reference level, and minimum
   replicates per level, or its ID pattern and number of levels when its levels identify people;
   the relations between inputs; and, for each reference resource, its version and assembly when

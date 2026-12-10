@@ -13,8 +13,10 @@ Rules for the Input data section of an analysis methods document.
 - Record what the user knows about the data, not what the methods require of it. Technical
   requirements derived from the methods, such as integer counts for DESeq2 or a sorted and indexed
   BAM, belong to the implementation plan, where `engineer` turns them into input checks.
-- Use only the formats and the vocabulary below. A missing format is added to this reference
-  through `craftsman`; never write "other".
+- Use the formats and the vocabulary below. When a format, type, or relation is missing, propose
+  a new one with its description, for a format the structure items to describe as a family
+  does, and use it, described in the section, only with the user's authorization; never write
+  "other". Never change the methods to fit these lists.
 - The section may be written by the user, by `data-analyst`, or with `defining-analysis-inputs`,
   at any time before the document is authorized.
 
@@ -28,8 +30,8 @@ inputs.
 
 - **Content**: <one sentence with the biological meaning>
 - **Location**: `<path to one file or one folder>`; <for a folder: relative pattern read, and what is ignored>
-- **Format**: <format from the list>, <compression, or uncompressed>
-- **Structure**: <items of the format's family>
+- **Format**: <format>, <compression, or uncompressed>
+- **Structure**: <items of the format's family or description>
 - **Constraints**: <vocabulary below, per used column or field>
 
 ### `REF_<NAME>`
@@ -55,8 +57,8 @@ inputs.
 | Key | `INPUT_<NAME>` for the user's data, `REF_<NAME>` for a reference resource such as a genome, an annotation, or a public database. `<NAME>` uses upper-case letters, digits, and underscores, and is unique in the document. |
 | Content | One sentence that states what the data are, with their biological meaning. |
 | Location | The exact path of one file or one folder, never a list. Absolute paths and paths relative to the repository root, where scripts run, are accepted; agents prefer relative paths when they write one. A small fixed set of distinct files is one input per file. For a folder, give the relative pattern of the files read, for example `<sample>/quant.sf`, and what is ignored. |
-| Format | One format from the list below, with its compression, for example `TSV, gzip`, `VCF, bgzip`, or `BAM`. |
-| Structure | The items of the format's family, below. |
+| Format | One format from the list below, or a new one as the principles say, with its compression, for example `TSV, gzip`, `VCF, bgzip`, or `BAM`. |
+| Structure | The items of the format's family, below, or of its description. |
 | Constraints | Constraints from the vocabulary below for each used column or field. Missing values are always declared. |
 | Version, Source, Assembly | Reference resources only. Reference resources are real files that the user provides by path; only the user's data are replaced by synthetic data in tests. |
 
@@ -66,8 +68,8 @@ inputs.
 | --- | --- | --- |
 | Tables | TSV, CSV | Whether there is a header; what one row represents; the key column; each used column with its type and meaning. |
 | Matrices | MTX; TSV or CSV whose cells all hold one kind of value, such as a count matrix | What rows and columns are, each with its identifier pattern; the type of the values. |
-| Genomic formats | VCF, BCF, BAM, CRAM, FASTQ, FASTA, GTF, GFF3, BED | Only the specific features the analysis uses, as the user knows them: assembly, `chr` prefix on chromosome names, single-end or paired-end, sorted and indexed, and the INFO or FORMAT fields used. |
-| Objects | h5ad, RDS | The class, and the slots, assays, or columns used. |
+| Genomic formats | VCF, BCF, BAM, CRAM, FASTQ, FASTA, GTF, GFF3, BED, UCSC chain | Only the specific features the analysis uses, as the user knows them: assembly, or the source and target assemblies of a UCSC chain, `chr` prefix on chromosome names, single-end or paired-end, sorted and indexed, and the INFO or FORMAT fields used. |
+| Object containers | RDS, RData, h5ad | For each object used: its name, when the container holds several; its class; and its content used: a table with the Tables items, as a TSV; a Bioconductor object, such as a SummarizedExperiment, with the `colData` or `rowData` columns used. |
 
 ## Vocabulary
 
@@ -88,6 +90,7 @@ inputs.
 - **Same set**: both hold the same identifiers.
 - **Inclusion**: every identifier of one exists in the other.
 - **Same order**: both list the same identifiers in the same order; only when a method requires it.
+- **Partial overlap**: the identifiers of the two inputs may partly overlap.
 
 ## Design variables
 
@@ -100,10 +103,10 @@ levels instead of its levels.
 
 A manifest is a table whose column holds paths to other files, such as a samplesheet with paths to
 FASTQ files. Describe it as a table. Each path column is a used column of type `string`, with the
-format and compression of the files it points to and the structure items of that format's family,
-and its ID pattern as a constraint. Paths are values: record the pattern, never the paths. As in
-Location, the paths may be absolute or relative to the repository root. The input checks verify
-that every listed path exists and that every listed file meets its declared format.
+format and compression of the files it points to and the structure items of that format's family
+or description, and its ID pattern as a constraint. Paths are values: record the pattern, never
+the paths. As in Location, the paths may be absolute or relative to the repository root. The input
+checks verify that every listed path exists and that every listed file meets its declared format.
 
 ```markdown
 ### `INPUT_SAMPLESHEET`
@@ -170,16 +173,17 @@ The section is complete when all of these hold:
 2. Content states the biological meaning of the input.
 3. Location is one file or one folder; a folder states the relative pattern read and what is
    ignored.
-4. Format is one from the list and states its compression.
-5. Structure has every item of its family, and every used column or field has a type from the
-   vocabulary and a meaning.
+4. Format is one from the list or a new one with its description, and states its compression.
+5. Structure has every item of its family or description, and every used column or field has a
+   type, from the vocabulary or a new one with its description, and a meaning.
 6. Missing values are declared for every used column, field, or matrix value.
 7. Every design variable has its levels, its reference level, and the minimum number of replicates
    per level, or, when its levels identify people, its ID pattern and number of levels.
 8. Every reference resource has Version and Source, and Assembly when it is tied to one.
-9. Every pair of inputs whose identifiers the analysis matches has a relation from the vocabulary.
+9. Every pair of inputs whose identifiers the analysis matches has a relation, from the vocabulary
+   or a new one with its description.
 10. The section records nothing the principles above forbid and has no pending values, such as
     `TBD`, `?`, unfilled placeholders, or the `[Pending Pn]` markers that the methods template
     allows at `Draft`.
 11. Every path column of a manifest states the format and compression of the files it points to,
-    the structure items of that format's family, and its ID pattern.
+    the structure items of that format's family or description, and its ID pattern.

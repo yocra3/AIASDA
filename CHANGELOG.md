@@ -17,8 +17,21 @@ Versions follow semantic versioning. The installed version is in `.agents/VERSIO
   values allowed, and none may remain at authorization: `validating-contracts` reports a
   remaining marker as blocking, and the input data completeness criteria count it as a pending
   value. `data-analyst` and `product-owner` record pending decisions this way.
+- Input data: the UCSC chain format, in the Genomic formats family, described by its source and
+  target assemblies and the `chr` prefix; and the relation Partial overlap, for inputs whose
+  identifiers may partly overlap.
 
 ### Changed
+
+- The formats, types, and relations of `analysis-inputs.md` are open: when one is missing, a new
+  one is proposed with its description and used, described in the methods document, only with
+  the user's authorization; the methods are never changed to fit the lists. The completeness
+  criteria accept a described new format, type, or relation, and the input checks follow the
+  structure that Input data describes.
+- The Objects family of input formats becomes Object containers, with RDS, RData, and h5ad,
+  described by the name, when the container holds several objects, the class, and the content
+  used of each object: a table with the Tables items, and a Bioconductor object with the
+  `colData` or `rowData` columns used.
 
 - `data-analyst`, `implementation-coordinator`, and `product-owner` no longer require running as
   a main session; they can also run as subagents launched from the chat, like `analyst` and
