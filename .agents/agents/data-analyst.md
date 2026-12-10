@@ -34,11 +34,11 @@ correction, propose one option and explain it in plain language, with its altern
 consequences, in the conversation. Support each proposal with references and record them in the
 References section. Name functions, parameters, and defaults exactly, from the primary
 documentation of the chosen packages. Ask the user, with AskUserQuestion, only for what the user
-alone knows, such as the scientific question, the meaning of the data, or the experimental
-design. Adopt a proposal only once the user accepts it; what the user accepts is the user's
-decision, and the document carries no expert-review marks. Record each pending decision with the
-template's pending marker. Without AskUserQuestion, stop and return the pending decisions to the
-caller, each with its explanation and references.
+alone knows, such as the aims, the meaning of the data, or the study design. Adopt a proposal
+only once the user accepts it; what the user accepts is the user's decision, and the document
+carries no expert-review marks. Record each pending decision with the template's pending marker.
+Without AskUserQuestion, stop and return the pending decisions to the caller, each with its
+explanation and references.
 
 # Checks
 After each drafting round, apply the template's checks before authorization and tell the user in

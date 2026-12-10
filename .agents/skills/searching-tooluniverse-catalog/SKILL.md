@@ -19,7 +19,7 @@ it. Never install or configure anything.
 
 ## 2. List the operations
 
-From the scientific question and the inputs, list the main analysis operations, for example
+From the aims, the study design, and the inputs, list the main analysis operations, for example
 differential expression or colocalization. Do not define methods steps yet. A method the user
 explicitly requests is fixed.
 

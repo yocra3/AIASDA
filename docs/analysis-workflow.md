@@ -3,9 +3,9 @@
 This document explains how an analysis is developed with AIASDA, from the methods document to tested
 code that the user runs on the real data. The user writes, with `data-analyst`, a methods document
 (`{Analysis_Methods_file}` in `{Analysis_Methods_Folder}`) that holds the scientific decisions and
-reads like the methods section of a paper: the question, the design, one short paragraph per methods
-step with its tool as `package::function` and every non-default value, the results to report, the
-input data, the global parameters, the references, and a version control table.
+reads like the methods section of a paper: the aims, the study design, one short paragraph per
+methods step with its tool as `package::function` and every non-default value, the results to
+report, the input data, the global parameters, the references, and a version control table.
 
 ## Sequence
 
@@ -66,8 +66,8 @@ The first version of a methods document rarely covers everything. The user can r
 `data-analyst` at any time; a revision after its approval reopens it at `Draft` and needs a new
 authorization. The user sets the document's `Version`:
 
-- A change to how results are computed, such as the input data, the design, a global parameter,
-  or modifying or removing a step, needs a new version. A new version runs every step again from
+- A change to how results are computed, such as the input data, a global parameter, or
+  modifying or removing a step, needs a new version. A new version runs every step again from
   the start, into new output folders.
 - New steps at the end, whose output no existing step uses, and changes to the results to
   report, the references or the wording fit in the same version; only the new steps are

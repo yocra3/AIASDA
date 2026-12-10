@@ -45,17 +45,18 @@ to compute a summary, but only summaries may reach the context, in this order of
 
 1. Commands that show no data values, such as `head -1` for a header, `wc -l`, an `awk` check that
    prints only whether it passes, or the number of distinct levels of a column.
-2. The levels of the design columns.
+2. The levels of the categorical columns.
 3. As a last resort, a few rows with `head -n`, never from a file with data that can identify
    people.
 
 Never load a data file into the context with a file-reading tool or a command that prints it.
 
 Record only the shape, under the reference's principles: column names, types, levels of the
-design variables, identifier patterns as regular expressions, generic constraints, and standard
-format headers. Check that every level of a design variable reaches the minimum number of
-replicates without recording how many it has. When column names are identifiers, such as the
-sample columns of a count matrix, record their pattern, not the names.
+categorical columns, identifier patterns as regular expressions, generic constraints, and standard
+format headers. Check that every level reaches the minimum per level of the methods template,
+`{Agents_Folder}/references/templates/analysis-methods.template.md`, where it applies, without
+recording how many it has. When column names are identifiers, such as the sample columns of a
+count matrix, record their pattern, not the names.
 
 Read binary formats with, in this order:
 
@@ -72,7 +73,6 @@ carries them.
 Exploration leaves a draft. Always ask the user for:
 
 - the biological meaning of each input and of each used column or field;
-- which columns are design variables, their reference level, and the minimum replicates per level;
 - what missing values mean;
 - whether a mismatch between inputs, such as samples present in one and absent in the other, is
   intended.

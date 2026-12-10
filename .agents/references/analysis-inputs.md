@@ -7,7 +7,7 @@ Rules for the Input data section of an analysis methods document.
 - Describe only what the analysis uses, with its shape. Do not describe columns, fields, slots, or
   files that no methods step uses; input checks accept them.
 - Never record counts, such as rows, variants, genes, or samples. The only count allowed is the
-  minimum number of replicates per level of a design variable.
+  number of levels of a column whose levels identify people.
 - Never record per-record values, measurements, sample or patient identifiers, or free text taken
   from the data. Describe identifiers by their pattern.
 - Record what the user knows about the data, not what the methods require of it. Technical
@@ -89,7 +89,9 @@ methods step that makes it states it.
 
 ## Vocabulary
 
-**Types**: `integer`, `float`, `string`, `boolean`, `categorical`, `date`.
+**Types**: `integer`, `float`, `string`, `boolean`, `categorical`, `date`. A `categorical` column
+declares its levels. A column whose levels identify people, such as a patient column in a paired
+design, is an identifier: record its ID pattern and its number of levels instead of its levels.
 
 **Constraints**:
 
@@ -107,13 +109,6 @@ methods step that makes it states it.
 - **Inclusion**: every identifier of one exists in the other.
 - **Same order**: both list the same identifiers in the same order; only when a method requires it.
 - **Partial overlap**: the identifiers of the two inputs may partly overlap.
-
-## Design variables
-
-Mark each column the model uses as a design variable, with its levels, its reference level, and
-the minimum number of replicates per level. A variable whose levels identify people, such as a
-patient column in a paired design, is an identifier: record its ID pattern and its number of
-levels instead of its levels.
 
 ## Manifests
 
@@ -158,8 +153,7 @@ checks verify that every listed path exists and that every listed file meets its
 - **Format**: CSV, uncompressed
 - **Structure**: Table with a header; one row per sample; key column `sample_id`.
   - `sample_id`: `string`, sample identifier.
-  - `condition`: `categorical`, treatment received. Design variable: levels `control`,
-    `treated`; reference level `control`; at least 3 replicates per level.
+  - `condition`: `categorical`, treatment received; levels `control`, `treated`.
 - **Constraints**: `sample_id` unique, ID pattern `^S[0-9]{3}$`, missing values not allowed.
   `condition` missing values not allowed.
 
@@ -193,8 +187,8 @@ The section is complete when all of these hold:
 5. Structure has every item of its family or description, and every used column or field has a
    type, from the vocabulary or a new one with its description, and a meaning.
 6. Missing values are declared for every used column, field, or matrix value.
-7. Every design variable has its levels, its reference level, and the minimum number of replicates
-   per level, or, when its levels identify people, its ID pattern and number of levels.
+7. Every `categorical` column has its levels or, when its levels identify people, its ID pattern
+   and number of levels.
 8. Every reference resource tied to one assembly has Assembly, a UCSC chain states its source and
    target assemblies in Structure, and a software package resource has its Version.
 9. Every pair of inputs whose identifiers the analysis matches has a relation, from the vocabulary

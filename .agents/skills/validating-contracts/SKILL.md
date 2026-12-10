@@ -46,7 +46,7 @@ were read:
 | Inputs | Input keys and outputs of earlier steps; an input that is not mentioned is the output of the previous step |
 | Non-default parameters | Each parameter with its exact value; a global parameter by name, with its value from the Global parameters table |
 | Filters | Each threshold with its comparison |
-| Model | The formula or design |
+| Model | The formula and, when it compares groups, each comparison with its direction and the reference level |
 | Correction | The multiple-testing method and its scope |
 
 Decide which fields a step requires with the template's required elements, from what its
@@ -64,20 +64,19 @@ Each failed check is blocking:
 
 1. Every result in Results to report comes from a methods step or is a simple calculation, as
    the template defines it.
-2. Every comparison of interest in Design is performed by a methods step, as stated and in its
-   direction.
-3. Every step uses defined inputs: each input is an `INPUT_<NAME>` or `REF_<NAME>` key defined
+2. Every step uses defined inputs: each input is an `INPUT_<NAME>` or `REF_<NAME>` key defined
    in Input data, or the output of an earlier step. A first step that names no input has none.
    A remote query that a step states is not an input.
-4. Every design variable, meaning the variable that defines the groups, each covariate, and each
-   variable of a model formula, is marked as a design variable in Input data, and every level
-   that Design or Methods names is one of its levels. Check this against the document only.
-5. No value is pending: no `[Pending Pn]` marker, `TBD`, `?`, unfilled template placeholder,
+3. Every column that a step uses as a model variable or a stratum is a used column of Input
+   data, and every level that a step names is one of its levels. Check this against the document
+   only.
+4. No value is pending: no `[Pending Pn]` marker, `TBD`, `?`, unfilled template placeholder,
    parameter named without its value, or global parameter that a step names and the Global
    parameters table lacks.
-6. No result is anticipated: no expected values, expected directions of effects, or conclusions.
-7. Input data meets every completeness criterion of `analysis-inputs.md`. Report each unmet
+5. No result is anticipated: no expected values, expected directions of effects, or conclusions.
+6. Input data meets every completeness criterion of `analysis-inputs.md`. Report each unmet
    criterion with its number and the input key.
+7. Aims and Study design are present and not empty.
 
 ## Version control
 

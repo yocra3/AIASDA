@@ -12,16 +12,16 @@ The document reads like the methods section of a paper: the user discusses it wi
 - **Version**: `v1`
 - **Status**: Draft
 
-## Scientific question
+## Aims
 
-<The question the analysis answers, without anticipating the answer.>
+<Why the analysis is done: one or more questions, which may be explained, without anticipating
+the answers.>
 
-## Design
+## Study design
 
-- **Unit of analysis**: <what one observation is, for example one sample>
-- **Groups or conditions**: <groups or conditions, and the variable that defines them>
-- **Comparisons of interest**: <each comparison with its direction, for example treated vs control>
-- **Covariates**: <variables the model adjusts for, or none>
+<In narrative form: the data, such as samples, cohorts, or summary statistics; their structure,
+such as strata, replicates, or pairing; and the general strategy, such as a meta-analysis, a
+comparison between groups, or a catalog. No formulas, functions, or parameters.>
 
 ## Methods
 
@@ -62,6 +62,8 @@ elements of the step.>
 
 ## Content rules
 
+- Aims and Study design are required from the first version; the rest of the document is defined
+  from them.
 - The document holds the scientific decisions and nothing else. `engineer` must be able to
   implement every step without choosing anything that the text does not state and that is not a
   default value.
@@ -98,11 +100,13 @@ elements of the step.>
   | --- | --- |
   | Always | The tool, as `package::function`. |
   | Filters | Each threshold and its comparison. |
-  | Fits a model | The formula or design. |
+  | Fits a model | The formula and, when it compares groups, each comparison with its direction and the reference level. |
   | Produces p-values | The multiple-testing correction method and its scope, even when it is the default. |
   | Uses non-default values | Each of them, with its exact value. |
 
 - A step that uses a global parameter names it instead of repeating its value.
+- Minimum per level: each level of a categorical column that a step uses as a factor or a
+  stratum has at least 3 units, such as samples or cohorts, unless the step states another value.
 - A step may query a remote service at run time, such as UCSC tables, and names the service and
   what it queries. Warn the user that such a query is not reproducible, because the service may
   change; it normally serves annotation or visualization. The implementation records the date of
@@ -121,9 +125,9 @@ elements of the step.>
 
 ## Input data
 
-Follow `{Agents_Folder}/references/analysis-inputs.md` for the fields, formats, vocabulary,
-design variables, and completeness criteria. The section may be completed at any time before the
-document is authorized.
+Follow `{Agents_Folder}/references/analysis-inputs.md` for the fields, formats, vocabulary, and
+completeness criteria. The section may be completed at any time before the document is
+authorized.
 
 ## Status
 
@@ -148,8 +152,8 @@ revision after an approval sets `Status` back to `Draft`.
   the document's current `Version`. Wording corrections that do not change content take no row.
 - A change to how results are computed requires a new `Version`: removing a methods step;
   modifying an existing step's tool, parameters, filters, model, or correction; changing a global
-  parameter that a step uses; changing Design or Input data, including the content of a
-  reference resource; or adding a step whose output an existing step uses.
+  parameter that a step uses; changing Input data, including the content of a reference
+  resource; or adding a step whose output an existing step uses.
 - Only these changes fit within a version: new steps at the end of the execution order whose
   output no existing step uses, changes to Results to report, references, and wording
   corrections. The implementation numbers its scripts in execution order, and the user may
@@ -163,6 +167,7 @@ revision after an approval sets `Status` back to `Draft`.
 Before the user authorizes the document, check that:
 
 - no `[Pending Pn]` marker remains;
+- Aims and Study design are written;
 - every methods step states the required elements that its functions call for;
 - the Input data section meets the completeness criteria of
   `{Agents_Folder}/references/analysis-inputs.md`;

@@ -48,7 +48,7 @@ Write acceptance criteria with the EARS guide in
 
 | Input | Generation rule | Planted signal |
 | --- | --- | --- |
-| `INPUT_<NAME>` | <format and structure, distributions, identifiers and their source, design levels and replicates> | <signal that keeps every synthetic step from producing empty outputs, or none> |
+| `INPUT_<NAME>` | <format and structure, distributions, identifiers and their source, levels and units per level> | <signal that keeps every synthetic step from producing empty outputs, or none> |
 
 | Resource | Subset rule | Source |
 | --- | --- | --- |
@@ -210,9 +210,9 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 
 - Synthetic inputs: one rule per `INPUT_<NAME>` key. The data have the format, compression, and
   structure of Input data and are plausible: reasonable distributions, real identifiers taken
-  from the reference subsets, such as gene IDs from the annotation subset, every level of each
-  design variable with its reference level and at least its minimum replicates, and every
-  relation between inputs. The generator sets the Generator seed.
+  from the reference subsets, such as gene IDs from the annotation subset, every level with at
+  least its minimum per level, and every relation between inputs. The generator sets the
+  Generator seed.
 - Planted signal: enough signal that no `synthetic` step produces empty outputs, for example a
   set of features with a large difference between the levels of each comparison. It is not a
   scientific decision: tests never check values.

@@ -84,8 +84,9 @@ same code for synthetic and real inputs. They check:
 - the Input data section of the methods document, as `{Agents_Folder}/references/analysis-inputs.md`
   defines it: that each Location exists, with the files of a folder's pattern; the format and its
   compression; the structure that Input data describes; every constraint of each used column or
-  field, missing values included; each design variable's levels, reference level, and minimum
-  replicates per level, or its ID pattern and number of levels when its levels identify people;
+  field, missing values included; each categorical column's levels, or its ID pattern and number
+  of levels when its levels identify people; the minimum per level of the methods template,
+  `{Agents_Folder}/references/templates/analysis-methods.template.md`, where it applies;
   the relations between inputs; and, for each reference resource, its version and assembly when
   Input data gives them and its format's headers carry them;
 - manifests: every listed path exists and every listed file meets its declared format;
@@ -101,7 +102,7 @@ Rules:
 - Run every check and report every failure before exiting with a failing status. Each failure
   message states which check failed, the key and the column or field, and how many times. Never
   print a value read from the inputs, such as a cell, an identifier, a path, or a header line;
-  names that the methods document declares, such as columns and design levels, are allowed.
+  names that the methods document declares, such as columns and levels, are allowed.
 - Never modify or copy the inputs, and write no files.
 
 ## Test data
@@ -118,8 +119,8 @@ never read the user's `INPUT_<NAME>` data.
   its Test data row, and keeps the resource's headers.
 - **Synthetic data generator**: writes each `INPUT_<NAME>` with the format, compression, and
   structure of Input data, the generation rule and planted signal of the implementation plan,
-  identifiers taken from the reference subsets, every design level with at least its minimum
-  replicates, and every relation between inputs. A synthetic manifest lists synthetic files in
+  identifiers taken from the reference subsets, every level with at least its minimum per level,
+  and every relation between inputs. A synthetic manifest lists synthetic files in
   `{Analysis_Test_Inputs_Folder}`. It sets the Generator seed once at its start and writes
   compressed files without timestamps, so that every run writes the same bytes.
 

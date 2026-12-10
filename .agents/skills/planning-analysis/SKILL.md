@@ -51,8 +51,8 @@ in replanning, only after taking the diff below.
 ## 2. Read the methods
 
 Read each methods step as its tool, inputs, non-default parameters, filters, model, and
-multiple-testing correction, applying the omission rules. Check every step, design comparison,
-result to report, and input for the stop conditions below before planning.
+multiple-testing correction, applying the omission rules. Check every step, result to report,
+and input for the stop conditions below before planning.
 
 ## 3. Define inputs and test data
 
