@@ -4,8 +4,9 @@ This document explains how an analysis is developed with AIASDA, from the method
 code that the user runs on the real data. The user writes, with `data-analyst`, a methods document
 (`{Analysis_Methods_file}` in `{Analysis_Methods_Folder}`) that holds the scientific decisions and
 reads like the methods section of a paper: the aims, the study design, one short paragraph per
-methods step with its tool as `package::function` and every non-default value, the results to
-report, the input data, the global parameters, the references, and a version control table.
+methods step with its tool as `package::function` and every non-default value, the tables,
+figures and reports to deliver, the input data, the global parameters, the references, and a
+version control table.
 
 ## Sequence
 
@@ -22,9 +23,10 @@ report, the input data, the global parameters, the references, and a version con
    go back to the user. Without them, the coordinator creates the task branch and commits the
    approval, `docs(<analysis-id>): approve methods vN`.
 4. `engineer: planning` writes the single implementation plan with planning-analysis, which also
-   selects the container images. The coordinator commits the plan, with the registry entries
-   that `engineer` added, `docs(<analysis-id>): plan methods vN`, and then, before running it,
-   checks that the plan's `Version` equals the document's.
+   selects the container images. `engineer`'s decisions on edge cases, such as empty sets or
+   ties, appear at the end of the reports. The coordinator commits the plan, with the registry
+   entries that `engineer` added, `docs(<analysis-id>): plan methods vN`, and then, before running
+   it, checks that the plan's `Version` equals the document's.
 5. The coordinator runs the plan's phases in order: Removed, Setup, the increments in `NN` order,
    and Finalization, committing each one when it is green.
 6. When every phase before Finalization is complete, the document is `Coded`. Finalization
@@ -93,7 +95,8 @@ on the data folders, as [Installation](installation.md#set-up-the-project) descr
 The same code runs on the test data and on the real data, through two configuration files. Tests
 check the form of the outputs, such as files, formats, columns, row counts and report sections,
 never statistics or other values. Agents never interpret results or draft conclusions; reports
-state only what each table or figure shows.
+state only what each table or figure shows. Every analysis also has a traceability report with
+the number of records before and after each step that changes it, such as a filter or a join.
 
 ## Container images
 

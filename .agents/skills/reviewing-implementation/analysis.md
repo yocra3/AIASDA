@@ -18,7 +18,13 @@ increment; the shared functions in `{Analysis_Shared_Functions_file}`; and `run-
   correction, read with the document's omission rules, using the software of the implementation
   plan's Software and effective parameters and running in its image.
 - Check what each report computes against its entry in Reports, and that its prose only states
-  what each table or figure shows and which file or methods step produced it.
+  what each table or figure shows and which file or methods step produced it, apart from the
+  edge-case decisions of its last section.
+- Check that each table and figure of Results to report has the content that the methods
+  document describes and, where it gives no detail, the default output of the methods template.
+- Check that the traceability report gives the counts before and after every methods step that
+  changes the number of records, and that each report ends with the implementation plan's
+  Edge-case decisions that may affect its results.
 - Check that each table, file, and figure that a computation script or a report produces is one
   that the implementation plan declares, in Expected outputs or in the report's entry in Reports.
 - Check that `run-analysis.sh` checks every image it uses, downloads and records or compares the

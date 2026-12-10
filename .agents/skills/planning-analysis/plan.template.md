@@ -60,6 +60,12 @@ Write acceptance criteria with the EARS guide in
 | --- | --- | --- |
 | `<M3>` | `<n>` | `<integer>` |
 
+## Edge-case decisions
+
+| Step | Edge case | Decision | Results it may affect |
+| --- | --- | --- | --- |
+| `<M2>` | <case that the methods document does not decide> | <the decision> | <tables, figures, and reports of Results to report> |
+
 ## Removed
 
 ### Removed: `<old file>`, `<old file>`
@@ -225,6 +231,11 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 - One row per methods step with a random component, and the generator seed in Test data. The
   methods document never holds seeds.
 
+## Edge-case decisions
+
+- One row per edge case that the methods document leaves to `engineer`, as its Methods steps
+  rules define them; `None.` when there is none.
+
 ## Increments
 
 - Each increment produces one computation script or one report. `Files` lists file names only;
@@ -254,9 +265,17 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
 
 ## Reports
 
-- `engineer` decides from Results to report how many reports there are, how each is structured,
-  and which sections it has. Each report is one report increment with one entry here: a numbered
-  list, in order, where each item is the exact section heading followed by its content.
+- Each report of Results to report, and the traceability report, is one report increment with
+  one entry here: a numbered list, in order, where each item is the exact section heading
+  followed by its content. `engineer` decides the sections from the report's description.
+- The traceability report is part of every plan, though Results to report does not list it. For
+  every step that changes the number of records, such as a filter, a join between inputs, a
+  deduplication, or a selection, it gives the counts before and after: for a matrix, both
+  dimensions; for a table, the rows and the number of unique values of each identifier column
+  used; by stratum when the analysis has strata. The computation increments of these steps write
+  the counts as Expected outputs.
+- A report ends with a section that lists the rows of Edge-case decisions that may affect its
+  results; with none, it has no such section.
 - Reports read only files in `RESULTS_DIR` and `FIGURES_DIR`. They may compute only simple
   calculations, descriptive and deterministic on existing results, such as counts, proportions,
   means, or the first N, and may draw figures inline. Anything inferential or model based, such

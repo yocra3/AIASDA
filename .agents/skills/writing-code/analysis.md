@@ -69,7 +69,8 @@ The keywords "MUST", "MUST NOT", "SHOULD", etc. are to be interpreted as describ
 - Run in a report only the simple, cheap calculations of its entry in the implementation plan's
   Reports; keep costly computation in computation scripts.
 - Prose is limited to neutral statements of what each table or figure shows and which file or
-  methods step produced it. Do not describe, summarize, or interpret values.
+  methods step produced it, and to the edge-case decisions of the report's last section. Do not
+  describe, summarize, or interpret values.
 - Each report source is a `{Analysis_Report_Source_file}` with the `NN` of its report increment.
   Its render script is a `{Analysis_Script_file}` with the same `NN` and slug; it loads the
   configuration and renders into `REPORTS_DIR`.

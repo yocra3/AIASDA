@@ -35,9 +35,23 @@ elements of the step.>
 
 ## Results to report
 
-| Result | Type | What it shows | From |
+### Tables
+
+| Table | What it is | From |
+| --- | --- | --- |
+| <name> | <content, and optionally its columns> | <methods steps, or simple calculation on a step's results> |
+
+### Figures
+
+| Figure | Type | What it shows | From |
 | --- | --- | --- | --- |
-| <name> | <table, or figure type such as volcano plot> | <content; for a figure, the variable on each axis, the grouping, and any marked threshold> | <methods step, or simple calculation on a step's results> |
+| <name> | <chart type, such as volcano plot> | <the variable on each axis, the grouping, any marked threshold, and any change to what is seen> | <methods step, or simple calculation on a step's results> |
+
+### Reports
+
+| Report | Description |
+| --- | --- |
+| <name> | <what it presents, which may cite methods steps> |
 
 ## Input data
 
@@ -66,7 +80,7 @@ elements of the step.>
   from them.
 - The document holds the scientific decisions and nothing else. `engineer` must be able to
   implement every step without choosing anything that the text does not state and that is not a
-  default value.
+  default value, except the edge cases that the Methods steps rules leave to `engineer`.
 - Never include acceptance criteria, increments, container images, seeds, output files, test
   values, configuration keys other than the input keys, or execution markers; they belong to the
   implementation plan.
@@ -105,6 +119,10 @@ elements of the step.>
   | Uses non-default values | Each of them, with its exact value. |
 
 - A step that uses a global parameter names it instead of repeating its value.
+- An edge case that the document does not decide, such as an empty set, missing values, ties,
+  unmatched identifiers, or a value that cannot be computed, is decided by `engineer` and listed
+  in the reports. When the decision changes which records enter the analysis, `engineer` returns
+  it to the user instead.
 - Minimum per level: each level of a categorical column that a step uses as a factor or a
   stratum has at least 3 units, such as samples or cohorts, unless the step states another value.
 - A step may query a remote service at run time, such as UCSC tables, and names the service and
@@ -114,13 +132,19 @@ elements of the step.>
 
 ## Results to report
 
-- Describe what to report or explore and, for a figure, its type and what it shows. Never define
-  reports, their sections, or file names, and never specify plotting functions, their arguments,
-  or styling; `engineer` decides how results are reported.
-- Each result comes from a methods step or is a simple calculation: descriptive and deterministic
-  on existing results, such as counts, proportions, means, or the first N. Anything inferential or
-  model based, such as a statistical test, p-values, a model fit, or clustering, needs a methods
-  step.
+- Name the deliverables in three groups, tables, figures, and reports, each with at least the
+  columns of its table. A report need not list its tables and figures. A count is not a result
+  type: it is a table or a value in a report.
+- Further detail is optional, such as a table's columns. Without it, `engineer` uses the default
+  output: a table holds every column of the result, such as the full table of a limma fit, and a
+  table that combines steps holds the whole joined result; a figure plots the data as they are,
+  without transformations or subsampling. State in the figure's row anything that changes what
+  is seen, such as thinned points, a log scale, or a truncated axis.
+- Never name files, plotting functions, their arguments, or styling.
+- Each table and figure comes from a methods step or is a simple calculation: descriptive and
+  deterministic on existing results, such as counts, proportions, means, or the first N. Anything
+  inferential or model based, such as a statistical test, p-values, a model fit, or clustering,
+  needs a methods step.
 - Never ask for interpretations or conclusions; the user interprets the results.
 
 ## Input data

@@ -52,7 +52,9 @@ in replanning, only after taking the diff below.
 
 Read each methods step as its tool, inputs, non-default parameters, filters, model, and
 multiple-testing correction, applying the omission rules. Check every step, result to report,
-and input for the stop conditions below before planning.
+and input for the stop conditions below before planning. Decide the other edge cases that the
+document leaves to you, as its Methods steps rules define them, and record them in Edge-case
+decisions.
 
 ## 3. Define inputs and test data
 
@@ -70,9 +72,9 @@ its R and Reports lines.
 Group the methods steps into computation increments in execution order, with the language,
 support packages, and command-line tools of each, and, for an increment that calls tools, the
 language of its checks, as the template defines them, and choose each increment's verification
-mode. Decide the reports from Results to report, with their support packages; the package of the
-report output format that the Tech Stack declares, such as `BiocStyle` for
-`BiocStyle::html_document`, is a support package of every report increment.
+mode. Plan each report of Results to report and the traceability report, with their support
+packages; the package of the report output format that the Tech Stack declares, such as
+`BiocStyle` for `BiocStyle::html_document`, is a support package of every report increment.
 
 ## 5. Select software and images
 
@@ -158,7 +160,8 @@ the document or choosing for it, when:
   direction, a filter without its threshold or comparison, a model without its formula, or a
   step that produces p-values without its correction method and scope;
 - implementing a step needs a choice that the text does not state and that is not a default
-  value, such as which annotation field maps identifiers or how replicates are aggregated;
+  value, such as which annotation field maps identifiers, how replicates are aggregated, or an
+  edge case whose decision changes which records enter the analysis;
 - within the same `Version`, the diff contains a change that requires a new `Version` under the
   methods template's revision rules, such as a removed or modified step, or a change needs an
   increment inserted before an existing one, such as a new dependency of an increment on a later
@@ -178,5 +181,5 @@ choose.
 
 Return the implementation plan path, whether it was created or updated, the mode, `Version` and
 approval commit, the registry entries added, the tier-4 images and their Setup phases, the
-markers reset, the Removed entries added, the Software and effective parameters table, and any
-stop with its cited section.
+markers reset, the Removed entries added, the Software and effective parameters table, the
+edge-case decisions, and any stop with its cited section.

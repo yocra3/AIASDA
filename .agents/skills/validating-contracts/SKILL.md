@@ -62,7 +62,8 @@ assumption.
 
 Each failed check is blocking:
 
-1. Every result in Results to report comes from a methods step or is a simple calculation, as
+1. Every table, figure, and report in Results to report gives the minimum that the template
+   requires, and every table and figure comes from a methods step or is a simple calculation, as
    the template defines it.
 2. Every step uses defined inputs: each input is an `INPUT_<NAME>` or `REF_<NAME>` key defined
    in Input data, or the output of an earlier step. A first step that names no input has none.
@@ -112,8 +113,8 @@ With an approval commit, check the diff against the table:
 Report as non-blocking any other departure from the template: missing or misordered sections or
 header fields, steps not written as `**M1: <name>.**`, content the template excludes, such as
 acceptance criteria, increments, container images, seeds, output files, test values, or
-execution markers, and results that define reports, files, or plotting, or ask for
-interpretations.
+execution markers, and results that name files or plotting functions, arguments, or styling, or
+ask for interpretations.
 
 # Specifications
 
