@@ -7,6 +7,79 @@ repository and is not installed in projects; a project records its own changes i
 
 Versions follow semantic versioning. The installed version is in `.agents/VERSION`.
 
+## 1.1.0 - 2026-12-10
+
+Changes from the first real use of `data-analyst`: the methods document starts from its aims
+and study design, names its deliverables, and describes inputs and reference resources it could
+not express before; user-facing agents can run as subagents from the chat; and the framework's
+changelog is written at release.
+
+### Added
+
+- Pending markers: while a methods document or a specification is at `Draft`, each pending
+  decision is written where it applies as `[Pending P1]`, `[Pending P2]`, and so on. None may
+  remain at authorization; `validating-contracts` reports a remaining marker as blocking.
+- Input data: the UCSC chain format, the Partial overlap relation, and the Object containers
+  family, with RDS, RData, h5ad and software package, described by the name, class and used
+  content of each object.
+- Reference resources in three modes: a local file, recommended; a URL that the implementation
+  downloads; and data shipped in a software package, whose version the methods document fixes.
+  `run-analysis.sh` records the md5 of every reference file in the version's results folder on
+  its first run and stops when one changes, because a changed resource needs a new methods
+  version.
+- A methods step may query a remote service at run time, with a warning that the query is not
+  reproducible; the implementation records its date and the package version.
+- Edge cases that the methods document leaves open, such as empty sets, ties or unmatched
+  identifiers, are decided by `engineer`, recorded in the implementation plan's Edge-case
+  decisions, and listed at the end of the reports whose results they may affect. A decision that
+  changes which records enter the analysis goes back to the user instead.
+- Every analysis has a traceability report with the record counts before and after each step
+  that changes them, by stratum when there are strata.
+- The MIT license.
+
+### Changed
+
+- `data-analyst`, `implementation-coordinator`, `product-owner` and `reviewer` no longer require
+  running as a main session; they can run as subagents launched from the chat. Without
+  AskUserQuestion, `data-analyst`, `product-owner`, `analyst` and `architect` stop and return
+  their pending decisions or questions to the caller, `data-analyst` with each decision's
+  explanation and references. The project instructions ask the main session to resume the same
+  agent instance for the same document or task within a session.
+- The methods document replaces Scientific question and Design with Aims and Study design, both
+  required. Each model's formula, and, when it compares groups, each comparison with its
+  direction and the reference level, are stated in the methods step that fits it. A categorical
+  column declares its levels in Input data, and every level of a column that a step uses as a
+  factor or stratum needs at least 3 units unless the step states another minimum.
+- Results to report has three groups, Tables, Figures and Reports, each with a required minimum.
+  Without further detail, tables hold the complete result and figures plot the data as they are;
+  anything that changes what a figure shows is stated in the document.
+- The lists of formats, types and relations of `analysis-inputs.md` are open: a missing one is
+  proposed with its description and used only with the user's authorization, and the methods are
+  never changed to fit the lists. Version and Source of a reference resource are optional, and
+  Source names only the provider.
+- `releasing-version` writes the new version's changelog section from the commits since the
+  previous release; in this repository the version raises the second position by default. A
+  framework change no longer edits this changelog, and the project changelog template no longer
+  has an Unreleased heading.
+
+### Removed
+
+- Design variables in Input data, with their reference level and minimum replicates.
+
+### Upgrade notes
+
+- Reinstall the framework.
+- Rerun `project-bootstrap` to refresh `AGENTS.md`, or edit it by hand: in the Analysis workflow
+  section, remove the sentence that `data-analyst` and `implementation-coordinator` run as main
+  sessions and the words "as a main session" after `reviewer`; in Behavior Guidelines, add the
+  bullet "When an agent runs as a subagent, resume the same agent instance for the same document
+  or task within a session instead of launching a new one".
+- Methods documents written with 1.0.0 do not follow the new template: revise them with
+  `data-analyst` before their next authorization, replacing Scientific question and Design with
+  Aims and Study design, moving each model's design into its methods step, and splitting Results
+  to report into Tables, Figures and Reports. Their implementation plans gain the Edge-case
+  decisions and the traceability report at their next planning or replanning.
+
 ## 1.0.0 - 2026-12-01
 
 Restructuring of the analysis workflow and of agent generation: an analysis is approved as a
