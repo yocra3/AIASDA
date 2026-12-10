@@ -130,9 +130,9 @@ implementation plan, including `<agent>: validation-fix`.
   5. Lint the changed files with the linting skill and fix findings in them.
 - **Evidence**: the files written, the test inputs created, the exact commands and results, and
   the lint results.
-- **Stops**: a Test data rule cannot be applied; a reference resource is not at its Location,
-  naming the missing file; or the RED does not reproduce, or a setup test is invalid or
-  contradicts the implementation plan: report why.
+- **Stops**: a Test data rule cannot be applied; a reference file without a URL is not at its
+  Location, or the download of one with a URL fails, naming the file; or the RED does not
+  reproduce, or a setup test is invalid or contradicts the implementation plan: report why.
 
 ## `coder: real-config`
 
