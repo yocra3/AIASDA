@@ -32,14 +32,10 @@ procedures that apply them.
    overview, the rules of both workflows that the user must know, and the analysis workflow's
    summary figure; each workflow's document in `docs/` gives the steps that the user sees and the
    detailed figure; `docs/maintaining.md` is the only document for maintainers. Each change
-   updates the CHANGELOG's Unreleased section and, only where it changes what the user sees,
-   does, or decides, these documents; the README figure changes only when the steps that the
-   user sees change.
-8. **The CHANGELOG starts from the last release.** Every entry of the CHANGELOG's Unreleased
-   section, the upgrade notes included, describes the net change from the last released version,
-   never an intermediate state of the unreleased cycle. A change made and then reverted or
-   renamed within the cycle appears only in its final form, or not at all. The upgrade notes say
-   what an installed project must do to move from the last released version to the new one.
+   updates these documents only where it changes what the user sees, does, or decides; the
+   README figure changes only when the steps that the user sees change.
+8. **The CHANGELOG is written at release.** A framework change does not edit the CHANGELOG;
+   the releasing-version skill writes it at release.
 9. **Hyphenated names.** Agent, skill, and file names use hyphens, such as
    `implementation-coordinator`, in file names and in text. Only a generated file uses another
    form, when its environment requires it.

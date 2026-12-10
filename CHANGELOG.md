@@ -7,52 +7,6 @@ repository and is not installed in projects; a project records its own changes i
 
 Versions follow semantic versioning. The installed version is in `.agents/VERSION`.
 
-## Unreleased
-
-### Added
-
-- Pending markers: while a methods document or a specification is at `Draft`, each pending
-  decision is written where it applies as `[Pending P1]`, `[Pending P2]`, and so on, so that it
-  persists across sessions and the reader sees what is undecided. They are the only pending
-  values allowed, and none may remain at authorization: `validating-contracts` reports a
-  remaining marker as blocking, and the input data completeness criteria count it as a pending
-  value. `data-analyst` and `product-owner` record pending decisions this way.
-- Input data: the UCSC chain format, in the Genomic formats family, described by its source and
-  target assemblies and the `chr` prefix; and the relation Partial overlap, for inputs whose
-  identifiers may partly overlap.
-
-### Changed
-
-- The formats, types, and relations of `analysis-inputs.md` are open: when one is missing, a new
-  one is proposed with its description and used, described in the methods document, only with
-  the user's authorization; the methods are never changed to fit the lists. The completeness
-  criteria accept a described new format, type, or relation, and the input checks follow the
-  structure that Input data describes.
-- The Objects family of input formats becomes Object containers, with RDS, RData, and h5ad,
-  described by the name, when the container holds several objects, the class, and the content
-  used of each object: a table with the Tables items, and a Bioconductor object with the
-  `colData` or `rowData` columns used.
-
-- `data-analyst`, `implementation-coordinator`, and `product-owner` no longer require running as
-  a main session; they can also run as subagents launched from the chat, like `analyst` and
-  `architect`. Without AskUserQuestion, `data-analyst`, `product-owner`, `analyst`, and
-  `architect` stop and return the pending decisions or questions to the caller, `data-analyst`
-  with each decision's explanation and references.
-- The project instructions template, `AGENTS.template.md`, drops the statement that
-  `data-analyst` and `implementation-coordinator` run as main sessions; its Analysis workflow
-  section only recommends validating a methods document with `reviewer`, in either mode. Its
-  Behavior Guidelines gain the instruction to resume the same agent instance for the same
-  document or task within a session when an agent runs as a subagent.
-
-### Upgrade notes
-
-- Reinstall the framework, then rerun `project-bootstrap` to refresh `AGENTS.md`, or edit it by
-  hand: in the Analysis workflow section, remove the sentence that `data-analyst` and
-  `implementation-coordinator` run as main sessions and the words "as a main session" after
-  `reviewer`; in Behavior Guidelines, add the bullet "When an agent runs as a subagent, resume
-  the same agent instance for the same document or task within a session instead of launching a
-  new one".
-
 ## 1.0.0 - 2026-12-01
 
 Restructuring of the analysis workflow and of agent generation: an analysis is approved as a

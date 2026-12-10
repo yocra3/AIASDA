@@ -94,19 +94,16 @@ entry to the delegate, complete on its own, in this format:
 - A rule of a common phase that holds only for one plan type goes in that type's rules of other
   phases, under the phase ID, not in the entry.
 - The plan templates of planning-specs and planning-analysis name the markers and their order;
-  update them, `agent-delegation`, and the CHANGELOG when an ID changes.
+  update them and `agent-delegation` when an ID changes.
 
 # References and documentation
 
 - After moving, renaming, or removing content, search the repository for its old names, paths,
   and section titles, and fix every dangling reference.
-- In the AIASDA repository only, where the framework is developed, update the Unreleased section
-  of the repository's root `CHANGELOG.md`, which is not installed in projects, rewriting any
-  entry that the change supersedes so that it states the net change from the last released
-  version. Update the documentation only where the change alters what the user sees, does, or
-  decides; a change to an agent-facing rule that the user does not experience leaves it as it
-  is. The documentation describes only that experience and never copies rules from
-  `{Agents_Folder}/`:
+- In the AIASDA repository only, where the framework is developed, update the documentation
+  only where the change alters what the user sees, does, or decides; a change to an
+  agent-facing rule that the user does not experience leaves it as it is. The documentation
+  describes only that experience and never copies rules from `{Agents_Folder}/`:
   - `README.md`: what AIASDA is, its rationale, the rules common to both workflows that the user
     must know, in its Workflows section, the analysis workflow's summary and only figure, a short
     paragraph on the programming workflow, the quick start, the short requirements, and the list

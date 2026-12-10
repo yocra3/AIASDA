@@ -53,5 +53,5 @@ their `name` field (`implementation_coordinator`), as Codex's own examples do.
 
 `craftsman` makes these changes with the `maintaining-framework` skill, following
 [`.agents/references/framework-principles.md`](../.agents/references/framework-principles.md).
-Record each change in the Unreleased section of the root `CHANGELOG.md` as its net change from
-the last released version, upgrade notes included.
+A change does not edit the root `CHANGELOG.md`; the `releasing-version` skill writes it at
+release.
