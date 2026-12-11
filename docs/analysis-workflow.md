@@ -4,9 +4,9 @@ This document explains how an analysis is developed with AIASDA, from the method
 code that the user runs on the real data. The user writes, with `data-analyst`, a methods document
 (`{Analysis_Methods_file}` in `{Analysis_Methods_Folder}`) that holds the scientific decisions and
 reads like the methods section of a paper: the aims, the study design, one short paragraph per
-methods step with its tool as `package::function` and every non-default value, the tables,
-figures and reports to deliver, the input data, the global parameters, the references, and a
-version control table.
+methods step with the tool of a computational or statistical method as `package::function` and
+every non-default value, the tables, figures and reports to deliver, the input data, the global
+parameters, the references, and a version control table.
 
 ## Sequence
 

@@ -25,8 +25,8 @@ comparison between groups, or a catalog. No formulas, functions, or parameters.>
 
 ## Methods
 
-**M1: <Step name>.** <Short paragraph with the tool as `package::function` and the required
-elements of the step.>
+**M1: <Step name>.** <Short paragraph with the tool of a computational or statistical method as
+`package::function` and the required elements of the step.>
 
 **M2: <Step name>.** <Short paragraph.>
 
@@ -84,9 +84,9 @@ elements of the step.>
 - Never include acceptance criteria, increments, container images, seeds, output files, test
   values, configuration keys other than the input keys, or execution markers; they belong to the
   implementation plan.
-- Be precise: name each tool as `package::function`, or as tool and subcommand for a command-line
-  tool; give the exact value of every parameter that differs from its default; and state every
-  threshold with its comparison (`<`, `<=`, `>`, `>=`).
+- Be precise: name the tool of each computational or statistical method as `package::function`,
+  or as tool and subcommand for a command-line tool; give the exact value of every parameter that
+  differs from its default; and state every threshold with its comparison (`<`, `<=`, `>`, `>=`).
 - Software versions are optional. Cite the method without a version unless the user fixes one,
   and then write it with the tool, for example `DESeq2::DESeq` (DESeq2 1.42.0). Otherwise
   `engineer` resolves the version when planning. Revising the document never updates a version;
@@ -112,12 +112,16 @@ elements of the step.>
 
   | When the step | It states |
   | --- | --- |
-  | Always | The tool, as `package::function`. |
+  | Uses a computational or statistical method | The tool, as `package::function`. |
   | Filters | Each threshold and its comparison. |
   | Fits a model | The formula and, when it compares groups, each comparison with its direction and the reference level. |
   | Produces p-values | The multiple-testing correction method and its scope, even when it is the default. |
   | Uses non-default values | Each of them, with its exact value. |
 
+- A step that only performs a data operation, such as filtering rows, joining tables, grouping
+  and summarising, or counting, names no tool and states the operation in words. A step names
+  its tool when different implementations could give different results, such as a model fit, a
+  statistical test, a normalization, or clustering.
 - A step that uses a global parameter names it instead of repeating its value.
 - An edge case that the document does not decide, such as an empty set, missing values, ties,
   unmatched identifiers, or a value that cannot be computed, is decided by `engineer` and listed

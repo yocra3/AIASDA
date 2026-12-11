@@ -42,7 +42,7 @@ were read:
 
 | Field | Content |
 | --- | --- |
-| Tool | `package::function`, or tool and subcommand |
+| Tool | `package::function`, or tool and subcommand; `not applicable` for a data operation |
 | Inputs | Input keys and outputs of earlier steps; an input that is not mentioned is the output of the previous step |
 | Non-default parameters | Each parameter with its exact value; a global parameter by name, with its value from the Global parameters table |
 | Filters | Each threshold with its comparison |

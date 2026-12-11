@@ -40,7 +40,7 @@ Write acceptance criteria with the EARS guide in
 
 | Input | Technical requirement | Derived from |
 | --- | --- | --- |
-| `<INPUT_ or REF_ key, with column or field>` | <requirement> | `<step and package::function>` |
+| `<INPUT_ or REF_ key, with column or field>` | <requirement> | `<step, and package::function when it names one>` |
 
 ## Test data
 
