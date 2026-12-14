@@ -7,6 +7,57 @@ repository and is not installed in projects; a project records its own changes i
 
 Versions follow semantic versioning. The installed version is in `.agents/VERSION`.
 
+## 1.2.0 - 2026-12-14
+
+Changes from the first implementation of an analysis on large real data: input checks read a
+sample of each file and look only for the values the analysis uses, base images are pinned in a
+form that Apptainer builds, data operations in methods steps name no tool, and `data-analyst`
+guides a new methods document block by block.
+
+### Added
+
+- `data-analyst` creates a new methods document through a guided interview, one block at a
+  time: aims and study design together, then the methods with the global parameters and
+  references, the results to report, and the input data. Each block is written once the user
+  accepts it, an unfinished document resumes at its first block not yet written, and a later
+  block may reopen an earlier one. Changes to an existing document are discussed directly. The
+  methods template's checks run at the end of the interview and after each revision.
+
+### Changed
+
+- Input checks read the header and at most the first 2,000 records of each file, and a shorter
+  file whole. They check that each input exists and reads in its format with its used columns
+  and fields, and that each column with an ID pattern or levels holds at least one value that
+  matches; other values are accepted. For a manifest, they check the paths in the records read.
+- Input data describes only the values that the analysis uses: an ID pattern covers the
+  identifiers of interest, such as `^cg[0-9]{8}$` when other probe types exist, and a
+  categorical column declares only the levels the analysis uses. Records with other values stay
+  in the data until a methods step filters them.
+- Missing values are declared as `allowed` or `not allowed`, without a notation.
+- Synthetic test data hold values outside an ID pattern or levels when a methods step filters by
+  them, so the tests exercise the filter.
+- A methods step that only performs a data operation, such as filtering, joining, grouping and
+  summarising, or counting, names no tool and states the operation in words; contract
+  validation reports its tool as not applicable. Steps that use a computational or statistical
+  method still name their tool as `package::function`.
+- A tier-4 recipe pins its base image by digest only, with its tag in a comment on the line
+  above, in Dockerfiles and Apptainer definition files alike. Apptainer rejects a reference with
+  both a tag and a digest.
+
+### Removed
+
+- Input checks no longer verify type, range, missing values, uniqueness, the relations between
+  inputs, the number of levels of an identifier column, or the minimum per level on the real
+  inputs. These remain declared in Input data as a description of the data.
+
+### Upgrade notes
+
+- Reinstall the framework.
+- In methods documents, replace `allowed as <notation>` with `allowed` when you next revise them;
+  `reviewer` may report the old form against the completeness criteria.
+- Existing implementation plans keep their exhaustive input checks until they are replanned; the
+  sampled checks apply to new and replanned analyses.
+
 ## 1.1.0 - 2026-12-10
 
 Changes from the first real use of `data-analyst`: the methods document starts from its aims
