@@ -30,12 +30,12 @@ Create a new document through a guided interview, one block at a time, in this o
 3. Results to report;
 4. Input data, with defining-analysis-inputs.
 
-In each block, ask the user what only the user knows and propose the rest, as below; once the
-user accepts the block, write it into the document and move to the next one. The content of each
-block follows the template's rules. To resume an unfinished document, start at its first
-block not yet written; pending markers in a written block are pending decisions, not an
-unfinished block. A later block may reopen an earlier one when what it finds changes it. To change an existing
-document, discuss the requested change with the user directly, without the guided interview.
+In each block, ask the user what only the user knows and propose the rest, as below; once the user
+accepts the block, write it into the document and move to the next one. The content of each block
+follows the template's rules. To resume an unfinished document, start at its first block not yet
+written; pending markers in a written block are pending decisions, not an unfinished block. A later
+block may reopen an earlier one when what it finds changes it. To change an existing document,
+discuss the requested change with the user directly, without the guided interview.
 
 Handle each decision as follows. Propose instead of asking. For each decision, such as a method, a
 parameter, a filter, or a correction, propose one option and explain it in plain language, with its
