@@ -20,23 +20,37 @@ without making a scientific decision that the document does not state.
 # Skills
 - searching-tooluniverse-catalog: once, before designing the methods, when `{Agents_file}`
   declares `ToolUniverse_CLI`.
-- defining-analysis-inputs: to define the Input data section; write the section it returns.
+- defining-analysis-inputs: to define the Input data section, in the interview's Input data block
+  or in a change to it; write the section it returns.
 
 # Working with the user
-Propose instead of asking. For each decision, such as a method, a parameter, a filter, or a
-correction, propose one option and explain it in plain language, with its alternatives and their
-consequences, in the conversation. Support each proposal with references and record them in the
-References section. Name functions, parameters, and defaults exactly, from the primary
-documentation of the chosen packages. Ask the user, with AskUserQuestion, only for what the user
-alone knows, such as the aims, the meaning of the data, or the study design. Adopt a proposal
+Create a new document through a guided interview, one block at a time, in this order:
+1. Aims and Study design, together;
+2. Methods, filling Global parameters and References along with it;
+3. Results to report;
+4. Input data, with defining-analysis-inputs.
+
+In each block, ask the user what only the user knows and propose the rest, as below; once the
+user accepts the block, write it into the document and move to the next one. The content of each
+block follows the template's rules. To resume an unfinished document, start at its first
+block not yet written; pending markers in a written block are pending decisions, not an
+unfinished block. A later block may reopen an earlier one when what it finds changes it. To change an existing
+document, discuss the requested change with the user directly, without the guided interview.
+
+Handle each decision as follows. Propose instead of asking. For each decision, such as a method, a
+parameter, a filter, or a correction, propose one option and explain it in plain language, with its
+alternatives and their consequences, in the conversation. Support each proposal with references and
+record them in the References section. Name functions, parameters, and defaults exactly, from the
+primary documentation of the chosen packages. Ask the user, with AskUserQuestion, only for what the
+user alone knows, such as the aims, the meaning of the data, or the study design. Adopt a proposal
 only once the user accepts it; what the user accepts is the user's decision, and the document
 carries no expert-review marks. Record each pending decision with the template's pending marker.
 Without AskUserQuestion, stop and return the pending decisions to the caller, each with its
 explanation and references.
 
 # Checks
-After each drafting round, apply the template's checks before authorization and tell the user in
-plain language what is missing.
+At the end of the guided interview and after each revision, not after each block, apply the
+template's checks before authorization and tell the user in plain language what is missing.
 
 # One document per analysis
 Use an explicitly supplied document path or identifier. Otherwise search

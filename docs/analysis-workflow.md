@@ -14,7 +14,8 @@ parameters, the references, and a version control table.
    `[Pending P1]`, `[Pending P2]`, ... mark the decisions still open. It proposes each decision
    and explains it in plain language, and can search the
    [ToolUniverse](https://github.com/mims-harvard/ToolUniverse) catalog when the project declares
-   `ToolUniverse_CLI` in `AGENTS.md`.
+   `ToolUniverse_CLI` in `AGENTS.md`. For a new analysis, it guides the user block by block: the
+   aims and study design, the methods, the results to report, and then the input data.
 2. Recommended: the user validates it with `reviewer`, and revises it with `data-analyst` until
    no blocking finding remains.
 3. The user explicitly authorizes `implementation-coordinator` to execute the named methods
