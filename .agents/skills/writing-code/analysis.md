@@ -80,26 +80,25 @@ The keywords "MUST", "MUST NOT", "SHOULD", etc. are to be interpreted as describ
 The input checks are written in the language of the implementation plan's Input checks section. They
 read the configuration in `ANALYSIS_CONFIG`, defaulting to the resolved
 `{Analysis_Real_Config_file}`, and check every `INPUT_<NAME>` and `REF_<NAME>` key it sets, with the
-same code for synthetic and real inputs. They check:
+same code for synthetic and real inputs. They read the header and at most the first 2,000 records
+of each file, such as rows of a table or matrix or records of a genomic format, and a shorter file
+whole. They check only:
 
-- the Input data section of the methods document, as `{Agents_Folder}/references/analysis-inputs.md`
-  defines it: that each Location exists, with the files of a folder's pattern; the format and its
-  compression; the structure that Input data describes; every constraint of each used column or
-  field, missing values included; each categorical column's levels, or its ID pattern and number
-  of levels when its levels identify people; the minimum per level of the methods template,
-  `{Agents_Folder}/references/templates/analysis-methods.template.md`, where it applies;
-  the relations between inputs; and, for each reference resource, its version and assembly when
-  Input data gives them and its format's headers carry them;
-- manifests: every listed path exists and every listed file meets its declared format;
+- that each Location of the methods document's Input data, as
+  `{Agents_Folder}/references/analysis-inputs.md` defines it, exists, with the files of a
+  folder's pattern, and is readable in its format and compression with the structure that Input
+  data describes, its used columns and fields included;
+- for each used column or field with an ID pattern and each categorical column with levels, that
+  at least one value read meets the pattern or is one of the levels; other values are accepted;
+- manifests: each listed path read exists and its file meets its declared format;
+- for each reference resource, its version and assembly when Input data gives them and its
+  format's headers carry them;
 - every technical requirement in the implementation plan's Input checks section.
 
 Rules:
 
 - Accept absolute paths and paths relative to the repository root, also inside a manifest.
 - Accept columns, fields, and files that no methods step uses.
-- In large formats, such as BAM, CRAM, FASTQ, VCF, and BCF, check the header, or the first
-  records of a FASTQ file, and the relations with other inputs. Check the full content only of
-  tables and matrices.
 - Run every check and report every failure before exiting with a failing status. Each failure
   message states which check failed, the key and the column or field, and how many times. Never
   print a value read from the inputs, such as a cell, an identifier, a path, or a header line;

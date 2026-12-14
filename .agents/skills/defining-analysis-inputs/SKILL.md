@@ -34,9 +34,11 @@ those files; the exploration rules below apply to them. The modes can be mixed.
 ## Interview
 
 Without accessing the data, go through each field of each input in plain language, offering the
-options of the vocabulary: formats, types, constraints, missing-value notations, and relations.
-Explain each term with a short example, for example "Is there a column that names each sample,
-such as S001?".
+options of the vocabulary: formats, types, constraints, whether missing values are allowed, and
+relations. Explain each term with a short example, for example "Is there a column that names each
+sample, such as S001?". For identifiers and categorical columns, ask only for the pattern or
+levels that the analysis uses, for example "Which probes does the analysis use, such as CpG IDs
+starting with cg?".
 
 ## Exploration
 
@@ -51,12 +53,12 @@ to compute a summary, but only summaries may reach the context, in this order of
 
 Never load a data file into the context with a file-reading tool or a command that prints it.
 
-Record only the shape, under the reference's principles: column names, types, levels of the
-categorical columns, identifier patterns as regular expressions, generic constraints, and standard
-format headers. Check that every level reaches the minimum per level of the methods template,
-`{Agents_Folder}/references/templates/analysis-methods.template.md`, where it applies, without
-recording how many it has. When column names are identifiers, such as the sample columns of a
-count matrix, record their pattern, not the names.
+Record only the shape, under the reference's principles: column names, types, the levels that
+the analysis uses, identifier patterns as regular expressions, generic constraints, and standard
+format headers. Check that each of those levels reaches the minimum per level of the methods
+template, `{Agents_Folder}/references/templates/analysis-methods.template.md`, where it
+applies, without recording how many it has. When column names are identifiers, such as the sample
+columns of a count matrix, record their pattern, not the names.
 
 Read binary formats with, in this order:
 
@@ -74,6 +76,7 @@ Exploration leaves a draft. Always ask the user for:
 
 - the biological meaning of each input and of each used column or field;
 - what missing values mean;
+- which identifiers and levels the analysis uses, when the data hold others;
 - whether a mismatch between inputs, such as samples present in one and absent in the other, is
   intended.
 

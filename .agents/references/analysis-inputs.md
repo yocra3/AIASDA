@@ -5,7 +5,9 @@ Rules for the Input data section of an analysis methods document.
 ## Principles
 
 - Describe only what the analysis uses, with its shape. Do not describe columns, fields, slots, or
-  files that no methods step uses; input checks accept them.
+  files that no methods step uses, nor the values of a used column that the analysis does not
+  use, such as identifiers of other probe types or levels that no step uses. Input checks accept
+  them.
 - Never record counts, such as rows, variants, genes, or samples. The only count allowed is the
   number of levels of a column whose levels identify people.
 - Never record per-record values, measurements, sample or patient identifiers, or free text taken
@@ -90,18 +92,20 @@ methods step that makes it states it.
 ## Vocabulary
 
 **Types**: `integer`, `float`, `string`, `boolean`, `categorical`, `date`. A `categorical` column
-declares its levels. A column whose levels identify people, such as a patient column in a paired
-design, is an identifier: record its ID pattern and its number of levels instead of its levels.
+declares the levels that the analysis uses. A column whose levels identify people, such as a
+patient column in a paired design, is an identifier: record its ID pattern and its number of
+levels instead of its levels.
 
-**Constraints**:
+**Constraints**, which describe the data; the input checks verify only what writing-code's
+analysis profile lists:
 
 - **Range**: minimum and maximum with their comparison, for example `>= 0`; only when a method
   requires it.
 - **Unique**: no value repeats in the column or field.
-- **ID pattern**: a regular expression, for example `^ENSG[0-9]{11}$`; for a path column of a
-  manifest, the pattern of its paths.
-- **Missing values**: always declared, as `not allowed` or `allowed as <notation>`, where the
-  notation is `NA`, empty, or `.`.
+- **ID pattern**: a regular expression of the identifiers that the analysis uses, for example
+  `^cg[0-9]{8}$` for CpG probes when other probe types exist; for a path column of a manifest,
+  the pattern of its paths.
+- **Missing values**: always declared, as `allowed` or `not allowed`.
 
 **Relations between inputs**:
 
@@ -117,7 +121,8 @@ FASTQ files. Describe it as a table. Each path column is a used column of type `
 format and compression of the files it points to and the structure items of that format's family
 or description, and its ID pattern as a constraint. Paths are values: record the pattern, never
 the paths. As in Location, the paths may be absolute or relative to the repository root. The input
-checks verify that every listed path exists and that every listed file meets its declared format.
+checks verify that the listed paths they read exist and that those files meet their declared
+format.
 
 ```markdown
 ### `INPUT_SAMPLESHEET`
@@ -186,9 +191,10 @@ The section is complete when all of these hold:
 4. Format is one from the list or a new one with its description, and states its compression.
 5. Structure has every item of its family or description, and every used column or field has a
    type, from the vocabulary or a new one with its description, and a meaning.
-6. Missing values are declared for every used column, field, or matrix value.
-7. Every `categorical` column has its levels or, when its levels identify people, its ID pattern
-   and number of levels.
+6. Missing values are declared as `allowed` or `not allowed` for every used column, field, or
+   matrix value.
+7. Every `categorical` column has the levels that the analysis uses or, when its levels identify
+   people, its ID pattern and number of levels.
 8. Every reference resource tied to one assembly has Assembly, a UCSC chain states its source and
    target assemblies in Structure, and a software package resource has its Version.
 9. Every pair of inputs whose identifiers the analysis matches has a relation, from the vocabulary

@@ -86,11 +86,13 @@ Agents never compute on your real data. They write and test every script on:
 - small, deterministic subsets of the reference resources, such as a genome or an annotation,
   which a script derives from them read-only.
 
-On your real data, agents only run the input checks, which confirm that the data has the structure
-that the methods document declares and report failures without values. While you define the inputs,
-`defining-analysis-inputs` can explore the structure of the data, only with your authorization for
-each path. To keep file contents from reaching the model by accident, deny Claude Code's `Read` tool
-on the data folders, as [Installation](installation.md#set-up-the-project) describes.
+On your real data, agents only run the input checks, which confirm on the first records of each
+file that the data has the structure that the methods document declares and report failures
+without values. You declare only the identifiers and levels that the analysis uses. While you
+define the inputs, `defining-analysis-inputs` can explore the structure of the data, only with your
+authorization for each path. To keep file contents from reaching the model by accident, deny Claude
+Code's `Read` tool on the data folders, as [Installation](installation.md#set-up-the-project)
+describes.
 
 The same code runs on the test data and on the real data, through two configuration files. Tests
 check the form of the outputs, such as files, formats, columns, row counts and report sections,

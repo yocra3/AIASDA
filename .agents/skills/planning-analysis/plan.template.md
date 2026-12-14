@@ -209,16 +209,18 @@ Every marker names its phase as `<agent>: <phase>`, one of the phases that
   not state, such as integer counts for `DESeq2::DESeqDataSetFromMatrix`, a sorted and indexed
   BAM, or the same chromosome naming in two inputs. Derive it only from what the functions
   require.
-- In large formats, such as BAM, CRAM, FASTQ, VCF, and BCF, a technical requirement can be
-  checked only in the header and in the relations with other inputs.
+- The input checks read only the first records of each file, as writing-code's analysis
+  profile defines them. A technical requirement that holds over the full data, such as
+  identifiers without duplicates, is an edge case of the step that needs it instead.
 
 ## Test data
 
 - Synthetic inputs: one rule per `INPUT_<NAME>` key. The data have the format, compression, and
   structure of Input data and are plausible: reasonable distributions, real identifiers taken
   from the reference subsets, such as gene IDs from the annotation subset, every level with at
-  least its minimum per level, and every relation between inputs. The generator sets the
-  Generator seed.
+  least its minimum per level, and every relation between inputs. When a methods step filters by
+  an ID pattern or the levels of Input data, they also hold values outside them, so that the tests
+  exercise the filter. The generator sets the Generator seed.
 - Planted signal: enough signal that no `synthetic` step produces empty outputs, for example a
   set of features with a large difference between the levels of each comparison. It is not a
   scientific decision: tests never check values.
