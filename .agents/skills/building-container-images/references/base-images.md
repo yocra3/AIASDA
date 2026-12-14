@@ -36,9 +36,10 @@ Choose the row that fits the packages of the image's Contents:
   Take the versions from a dry run where the manager has one, otherwise from a first build in
   which only the fixed versions are pinned, reading the installed versions in the image. Then pin
   every resolved version in the recipe.
-- **Base pin.** Pin the base image by tag and digest: in a Dockerfile,
-  `FROM <image>:<tag>@sha256:<digest>`; in an Apptainer definition file, `Bootstrap: docker` and
-  `From: <namespace>/<name>:<tag>@sha256:<digest>`.
+- **Base pin.** Pin the base image by its digest only, and record its tag in a comment on the
+  line right above: in a Dockerfile, `FROM <image>@sha256:<digest>`; in an Apptainer definition
+  file, `Bootstrap: docker` and `From: <namespace>/<name>@sha256:<digest>`. Apptainer rejects a
+  reference with both a tag and a digest, and Docker ignores the tag when a digest is present.
 
 ## R from CRAN
 

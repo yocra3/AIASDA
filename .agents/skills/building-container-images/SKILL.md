@@ -41,10 +41,11 @@ On a retry, overwrite the uncommitted recipe, image file, and entry of the faile
    manager of its ecosystem, as the reference defines it: each version that the methods document
    fixes exactly, and the latest stable release compatible with them for every other package.
 3. **Recipe.** Write the recipe at the implementation plan's recipe path: an Apptainer definition
-   file or a Dockerfile, as the execution rules declare. Pin the base image by tag and digest and
-   everything resolved, such as the snapshot date, the release, or each exact version, so that a
-   rebuild gives the same image. Install every package of Contents and nothing else beyond their
-   dependencies, and copy no project file.
+   file or a Dockerfile, as the execution rules declare. Pin the base image as the reference
+   defines it, by its digest with its tag in a comment, and everything resolved, such as the
+   snapshot date, the release, or each exact version, so that a rebuild gives the same image.
+   Install every package of Contents and nothing else beyond their dependencies, and copy no
+   project file.
 4. **Build.** Build the image file `{Analysis_Images_Folder}/<ID>.<ext>`, from an empty build
    context so that no project file reaches the builder:
    - Apptainer: `apptainer build --fakeroot {Analysis_Images_Folder}/<ID>.sif <recipe>`;
